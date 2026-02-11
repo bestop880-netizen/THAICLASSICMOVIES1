@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายการโปรด | THAI CLASSIC MOVIES</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@200;300;400;500;600&family=Kodchasan:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --disney-blue: #1a1d29;
+            --disney-dark: #090b13;
+            --accent-blue: #00d2ff;
+            --imdb-yellow: #F5C518;
+            --card-bg: rgba(26, 29, 41, 0.95);
+            --promo-orange: linear-gradient(135deg, #ff6a00, #ee0979);
+        }
+
+        /* 🖋️ Typography */
+        body, input, button, .nav-item, .footer-links, .section-label, .movie-title, .copyright-bar {
+            font-family: 'Mitr', sans-serif !important;
+            font-weight: 300 !important;
+        }
+
+        body {
+            background-color: var(--disney-blue);
+            background-image: radial-gradient(circle at top, #2b3044 0%, #1a1d29 100%);
+            color: #f9f9f9;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* 💎 Fixed Header & Improved User Panel (Same as Index) */
+        .main-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 4%; height: 80px; position: fixed; top: 0; width: 100%; z-index: 9999;
+            background: rgba(9, 11, 19, 0.9); backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.1); box-sizing: border-box;
+        }
+        .user-area { margin-left: auto; }
+        .user-panel { 
+            display: flex; align-items: center; gap: 10px; 
+            background: rgba(255, 255, 255, 0.1); padding: 5px 10px 5px 15px; 
+            border-radius: 100px; border: 1px solid rgba(255, 255, 255, 0.15); 
+            backdrop-filter: blur(20px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); transition: 0.3s;
+        }
+        .user-panel:hover { border-color: var(--accent-blue); transform: translateY(-2px); }
+        .user-info-group { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .user-avatar-mini { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--imdb-yellow); object-fit: cover; }
+        .user-text-box { display: flex; flex-direction: column; line-height: 1.2; }
+        .user-name-label { color: #fff; font-size: 13px; font-weight: 500 !important; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+        .user-meta-small { display: flex; gap: 5px; font-size: 10px; align-items: center; }
+        .user-coin-badge { color: var(--imdb-yellow); font-weight: 600 !important; }
+        .user-role-badge-mini { color: var(--accent-blue); font-weight: 600 !important; text-transform: uppercase; }
+        
+        .fav-link-icon { background: linear-gradient(135deg, #ff4b2b, #ff416c); color: white !important; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 14px; transition: 0.3s; }
+        .fav-link-icon:hover { transform: scale(1.1); }
+        .logout-link { color: rgba(255, 255, 255, 0.5); font-size: 10px; cursor: pointer; padding-left: 10px; border-left: 1px solid rgba(255,255,255,0.2); white-space: nowrap; transition: 0.2s; }
+        .logout-link:hover { color: #ff4b2b; }
+
+        /* 🔥 Premium Promo Banner 7 Days */
+        .promo-banner { 
+            background: var(--promo-orange); padding: 30px; text-align: center; 
+            border-radius: 25px; margin: 120px auto 40px; max-width: 850px; 
+            box-shadow: 0 15px 35px rgba(238, 9, 121, 0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: bounceIn 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative; overflow: hidden;
+        }
+        .promo-banner::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: rgba(255,255,255,0.1); transform: rotate(45deg); pointer-events: none;
+        }
+        .promo-btn { 
+            background: #fff; color: #ee0979; padding: 12px 35px; 
+            border-radius: 12px; font-weight: 600 !important; text-decoration: none; 
+            display: inline-block; margin-top: 15px; transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2); cursor: pointer;
+        }
+        .promo-btn:hover { transform: scale(1.1); box-shadow: 0 8px 25px rgba(255,255,255,0.4); }
+
+        /* 🎬 Quota & Grid Section with Neon Text */
+        .grid-header { 
+            padding-top: 120px; 
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .grid-header h2 { 
+            font-size: 48px; 
+            font-family: 'Kodchasan' !important; 
+            color: #fff; 
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 0 0 20px var(--accent-blue), 0 0 30px var(--accent-blue);
+            margin: 0 0 15px 0;
+            display: inline-flex; align-items: center; gap: 15px;
+            animation: glowText 2s infinite alternate;
+        }
+        
+        .floating-heart { animation: floatHeart 3s ease-in-out infinite; display: inline-block; }
+
+        .quota-container { max-width: 500px; margin: 0 auto 50px; text-align: center; }
+        .quota-bar-bg { width: 100%; height: 12px; background: rgba(255,255,255,0.05); border-radius: 20px; margin-top: 15px; border: 1px solid rgba(255,255,255,0.1); overflow: hidden; }
+        .quota-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-blue), #00ff88); border-radius: 20px; transition: 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        .movie-grid-container {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px;
+            max-width: 1200px; margin: 0 auto 100px; padding: 0 20px;
+        }
+
+        .movie-card {
+            position: relative; aspect-ratio: 2 / 3; border-radius: 20px;
+            overflow: hidden; background-color: #1a1a1a;
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .movie-card:hover { transform: translateY(-15px) scale(1.02); border-color: var(--accent-blue); box-shadow: 0 25px 50px rgba(0,0,0,0.8); }
+
+        /* 🗑️ Delete Button Overlay */
+        .delete-overlay-btn {
+            position: absolute; top: 15px; right: 15px; z-index: 30;
+            background: #ff4b2b; color: #fff;
+            border: none; width: 40px; height: 40px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; opacity: 0; transform: scale(0.5); transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .movie-card:hover .delete-overlay-btn { opacity: 1; transform: scale(1); }
+        .delete-overlay-btn:hover { background: #ff0000; transform: scale(1.2) rotate(10deg); }
+
+        .movie-rating {
+            position: absolute; top: 15px; left: 15px;
+            background: rgba(0,0,0,0.85); color: var(--imdb-yellow);
+            padding: 5px 12px; border-radius: 10px; font-size: 13px; font-weight: 600 !important;
+            border: 1px solid var(--imdb-yellow); z-index: 20; backdrop-filter: blur(5px);
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); } 50% { opacity: 1; transform: scale(1.05); }
+            70% { transform: scale(0.9); } 100% { transform: scale(1); }
+        }
+        @keyframes glowText {
+            from { text-shadow: 0 0 10px rgba(255,255,255,0.8), 0 0 20px var(--accent-blue); }
+            to { text-shadow: 0 0 20px rgba(255,255,255,1), 0 0 40px var(--accent-blue); }
+        }
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .footer-premium { background: var(--disney-dark); padding: 80px 40px 30px; border-top: 1px solid rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body onclick="initAudio()"> 
+
+    <audio id="snd-click" src="sounds/click.mp3"></audio>
+    <audio id="snd-success" src="sounds/success.mp3"></audio>
+
+    <header class="main-header">
+        <div class="logo" onclick="window.location.href='index.html'" style="cursor:pointer">THAI CLASSIC</div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-item">หน้าหลัก</a>
+            <a href="movies-2540-2549.html" class="nav-item">ยุคทอง</a>
+            <a href="movies-2550-2559.html" class="nav-item">ยุคเปลี่ยนผ่าน</a>
+            <a href="movies-2560-2568.html" class="nav-item">ยุคร่วมสมัย</a>
+            <a href="Addmin.html" class="nav-item">เกี่ยวกับเรา</a>
+        </nav>
+        <div class="user-area" id="user-header-area"></div>
+    </header>
+
+    <div class="promo-banner" id="promo-section">
+        <h3 style="margin:0; font-family: 'Kodchasan' !important; font-size: 28px; color: #fff;">🔥 โปรแรง! ปลดล็อก 100 เรื่อง 7 วัน</h3>
+        <p style="margin:10px 0 0 0; font-size:18px; color:rgba(255,255,255,0.8);">จ่ายเพียง 70 🪙 ใช้งานโควตาสูงสุดได้ทันที</p>
+        <div class="promo-btn" onclick="window.location.href='member-profile.html'">ไปที่หน้าอัปเกรด</div>
+    </div>
+
+    <div class="grid-header">
+        <h2><span class="floating-heart">❤️</span> คอลเลกชันส่วนตัว <span class="floating-heart">❤️</span></h2>
+        <div class="quota-container">
+            <div id="quota-text" style="color: #aaa; font-size: 16px;">โควตาของคุณ: 0 / 0</div>
+            <div class="quota-bar-bg">
+                <div id="quota-bar" class="quota-bar-fill" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <main id="favorites-grid" class="movie-grid-container"></main>
+
+    <footer class="footer-premium">
+        <div class="footer-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto;">
+            <div class="footer-col">
+                <h4 style="color: var(--accent-blue); margin-bottom: 20px;">หมวดหมู่หนัง</h4>
+                <ul class="footer-links" style="list-style: none; padding: 0;">
+                    <li><a href="movies-2540-2549.html" style="color: #888; text-decoration: none;">🎞️ หนังไทยยุคทอง</a></li>
+                    <li style="margin-top: 10px;"><a href="movies-2550-2559.html" style="color: #888; text-decoration: none;">📽️ ยุคเปลี่ยนผ่าน</a></li>
+                    <li style="margin-top: 10px;"><a href="movies-2560-2568.html" style="color: #888; text-decoration: none;">🎬 ยุคร่วมสมัย</a></li>
+                </ul>
+            </div>
+            <div class="footer-col" style="text-align: center;">
+                <p style="color: #444; font-size: 13px; margin-top: 40px;">&copy; 2026 THAI CLASSIC MOVIES. | Premium Archive</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="user-database.js"></script>
+    <script src="movie-data-global.js"></script>
+    <script>
+        function playClickEffect() { const snd = document.getElementById('snd-click'); if(snd) { snd.currentTime = 0; snd.play().catch(e=>{}); } }
+        function initAudio() { console.log("System Ready"); }
+
+        function getLiveRating(movieId, baseRating) {
+            const revs = JSON.parse(localStorage.getItem('rev_' + movieId)) || [];
+            if (revs.length === 0) return parseFloat(baseRating).toFixed(1);
+            const baseWeight = 10;
+            const sumUserScores = revs.reduce((acc, curr) => acc + parseFloat(curr.score), 0);
+            const totalScore = (parseFloat(baseRating) * baseWeight) + sumUserScores;
+            const totalReviewers = baseWeight + revs.length;
+            return (totalScore / totalReviewers).toFixed(1);
+        }
+
+        function refreshFavorites() {
+            const userStr = localStorage.getItem('activeUser');
+            if (!userStr) { window.location.href = 'login.html'; return; }
+            
+            const user = JSON.parse(userStr);
+            const cleanKey = (user.username || user.name).toLowerCase().trim();
+            
+            const coins = localStorage.getItem(`coins_${cleanKey}`) || "0";
+            const fullname = localStorage.getItem(`fullname_${cleanKey}`) || user.name;
+            const roleName = localStorage.getItem(`role_${cleanKey}`) || user.role || "ผู้ชมทั่วไป";
+            const savedAvatar = localStorage.getItem(`profile_img_${cleanKey}`) || "https://via.placeholder.com/130/222/F5C518?text=👤";
+            
+            let favLimit = parseInt(localStorage.getItem(`favLimit_${cleanKey}`) || "10");
+            const expiry = localStorage.getItem(`expiry_${cleanKey}`);
+            if (expiry && expiry > Date.now()) {
+                favLimit = 100; 
+                document.getElementById('promo-section').style.display = 'none';
+            }
+
+            const favorites = JSON.parse(localStorage.getItem(`fav_${cleanKey}`)) || [];
+
+            // 💎 Updated Header Panel Logic
+            const headerArea = document.getElementById('user-header-area');
+            headerArea.innerHTML = `
+                <div class="user-panel">
+                    <div class="user-info-group" onclick="window.location.href='member-profile.html'">
+                        <img src="${savedAvatar}" class="user-avatar-mini">
+                        <div class="user-text-box">
+                            <span class="user-name-label">${fullname}</span>
+                            <div class="user-meta-small">
+                                <span class="user-coin-badge">🪙 ${Number(coins).toLocaleString()}</span>
+                                <span class="user-role-badge-mini" style="font-size:9px;">${roleName}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="favorites.html" class="fav-link-icon">❤️</a>
+                    <div class="logout-link" onclick="logoutUser()">Logout</div>
+                </div>`;
+
+            const percent = (favorites.length / favLimit) * 100;
+            document.getElementById('quota-text').innerHTML = `บันทึกแล้ว: <strong style="color:var(--imdb-yellow)">${favorites.length}</strong> / ${favLimit} เรื่อง`;
+            document.getElementById('quota-bar').style.width = `${Math.min(percent, 100)}%`;
+
+            const grid = document.getElementById('favorites-grid');
+            if (favorites.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 100px 0; color: #555; font-size: 18px;">ลิสต์รายการโปรดยังว่างอยู่... <br><a href="index.html" style="color:var(--accent-blue); text-decoration:none; margin-top:20px; display:inline-block;">+ เพิ่มหนังที่คุณชอบ</a></div>`;
+                return;
+            }
+
+            grid.innerHTML = favorites.map(movie => {
+                const baseData = (typeof globalMovieData !== 'undefined') ? globalMovieData.find(m => m.id === movie.id) : null;
+                const liveRating = baseData ? getLiveRating(movie.id, baseData.rating) : "0.0";
+
+                return `
+                <div class="movie-card" onclick="window.location.href='movie-details.html?id=${movie.id}'">
+                    <button class="delete-overlay-btn" onclick="event.stopPropagation(); removeFromFav('${movie.id}')">🗑️</button>
+                    <div class="movie-rating">★ ${liveRating}</div>
+                    <img src="${movie.img}" alt="${movie.title}" onerror="this.src='img/default.jpg'">
+                    <div class="card-overlay">
+                        <h3 class="movie-title" style="font-size: 20px; margin:0;">${movie.title}</h3>
+                        <p style="font-size: 12px; color: var(--imdb-yellow); margin-top: 5px;">หนังในดวงใจ</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function removeFromFav(id) {
+            playClickEffect();
+            const user = JSON.parse(localStorage.getItem('activeUser'));
+            const cleanKey = (user.username || user.name).toLowerCase().trim();
+            let favorites = JSON.parse(localStorage.getItem(`fav_${cleanKey}`)) || [];
+            favorites = favorites.filter(m => m.id !== id);
+            localStorage.setItem(`fav_${cleanKey}`, JSON.stringify(favorites));
+            refreshFavorites();
+        }
+
+        function logoutUser() {
+            if(confirm('ยืนยันออกจากระบบ?')) {
+                localStorage.removeItem('activeUser');
+                window.location.href = 'index.html';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', refreshFavorites);
+    </script>
+</body>
+</html>

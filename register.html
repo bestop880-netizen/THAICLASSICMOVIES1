@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สมัครสมาชิกใหม่ | THAI CLASSIC MOVIES</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #121212; 
+            background-image: radial-gradient(circle at center, #1a1d29 0%, #090b13 100%);
+            color: #E0E0E0; margin: 0; font-family: 'Mitr', sans-serif; 
+        }
+        .register-wrapper { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+        .register-container { width: 100%; max-width: 400px; padding: 40px; background-color: rgba(31, 31, 31, 0.95); border-radius: 15px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7); text-align: center; border: 1px solid rgba(192, 57, 43, 0.3); backdrop-filter: blur(10px); }
+        .register-container h2 { color: #c0392b; margin-bottom: 25px; font-size: 28px; text-shadow: 0 0 10px rgba(192, 57, 43, 0.4); }
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 14px; color: #BBB; }
+        .input-group input { width: 100%; padding: 12px; background-color: #2A2A2A; border: 1px solid #444; border-radius: 8px; color: white; font-size: 16px; box-sizing: border-box; transition: 0.3s; }
+        .input-group input:focus { border-color: #c0392b; outline: none; box-shadow: 0 0 8px rgba(192, 57, 43, 0.3); }
+        .register-submit-btn { width: 100%; background: linear-gradient(135deg, #c0392b 0%, #8e44ad 100%); color: white; padding: 14px; border: none; border-radius: 30px; cursor: pointer; font-weight: bold; font-size: 18px; transition: 0.4s; margin-top: 10px; }
+        .register-submit-btn:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(192, 57, 43, 0.5); filter: brightness(1.2); }
+        .login-link { display: block; margin-top: 25px; color: #888; font-size: 14px; }
+        .login-link a { color: #c0392b; text-decoration: none; font-weight: bold; }
+        .message { padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; display: none; }
+        
+        /* เพิ่มสไตล์ให้รหัสสมาชิกดูเด่น */
+        .generated-id { font-size: 24px; color: #FFD700; font-weight: bold; margin: 10px 0; background: rgba(255, 215, 0, 0.1); padding: 10px; border-radius: 10px; border: 1px dashed #FFD700; display: none;}
+    </style>
+</head>
+<body>
+    
+    <div class="register-wrapper">
+        <div class="register-container">
+            <div onclick="window.location.href='index.html'" style="cursor:pointer; color:#F5C518; font-weight:bold; margin-bottom:20px; font-size:20px;">THAI CLASSIC</div>
+            <h2>สมัครสมาชิก</h2>
+            <div id="message" class="message"></div>
+            
+            <form id="register-form">
+                <div class="input-group">
+                    <label>ชื่อเล่น (Display Name)</label>
+                    <input type="text" id="reg-name" placeholder="ชื่อที่ใช้แสดงผล" required>
+                </div>
+                
+                <div class="input-group">
+                    <label>รหัสผ่าน (Password)</label>
+                    <input type="password" id="reg-password" placeholder="อย่างน้อย 4 ตัวอักษร" required>
+                </div>
+                <div class="input-group">
+                    <label>ยืนยันรหัสผ่าน</label>
+                    <input type="password" id="reg-confirm-password" placeholder="กรอกรหัสผ่านอีกครั้ง" required>
+                </div>
+                <button type="submit" class="register-submit-btn">สมัครสมาชิก</button>
+            </form>
+            
+            <div id="success-id-display" class="generated-id"></div>
+
+            <div class="login-link" style="color: #666; margin-top: 15px; font-size: 12px;">
+                * ระบบจะสร้าง <b>รหัสสมาชิก (ID)</b> ให้คุณอัตโนมัติ (เช่น 000001)
+            </div>
+
+            <div class="login-link">
+                เป็นสมาชิกอยู่แล้ว? <a href="login.html">เข้าสู่ระบบที่นี่</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="user-database.js"></script>
+    <script>
+        // ✅ ฟังก์ชันสร้าง ID ถัดไป (Running Number 6 หลัก)
+        function generateNextID() {
+            let currentID = parseInt(localStorage.getItem('last_member_id') || "0");
+            let nextID = currentID + 1;
+            // บันทึก ID ล่าสุดกลับไป
+            localStorage.setItem('last_member_id', nextID.toString());
+            // แปลงเป็น format 000001
+            return String(nextID).padStart(6, '0');
+        }
+
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const displayName = document.getElementById('reg-name').value.trim();
+            const pass = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm-password').value;
+            const msg = document.getElementById('message');
+
+            // 1. ตรวจสอบรหัสผ่าน
+            if (pass !== confirm) {
+                showMessage(msg, "❌ รหัสผ่านไม่ตรงกัน", "error");
+                return;
+            }
+            if (pass.length < 4) {
+                showMessage(msg, "❌ รหัสผ่านต้องมี 4 ตัวขึ้นไป", "error");
+                return;
+            }
+
+            // 2. ⚡ สร้าง ID ใหม่
+            const newID = generateNextID(); // เช่น "000001"
+
+            // 3. สร้างข้อมูลสมาชิก
+            const newMember = {
+                username: newID, // ใช้ ID เป็น Username
+                password: pass,
+                name: displayName,
+                role: 'สมาชิกทั่วไป',
+                isBanned: false,
+                coins: 0,
+                joinedDate: new Date().toLocaleDateString('th-TH')
+            };
+
+            // 4. บันทึกลงฐานข้อมูลรวม
+            let allMembers = JSON.parse(localStorage.getItem('all_members_list')) || [];
+            allMembers.push(newMember);
+            localStorage.setItem('all_members_list', JSON.stringify(allMembers));
+
+            // (Backwards Compatibility)
+            const cleanKey = newID.toLowerCase();
+            localStorage.setItem('reg_user_' + cleanKey, pass);
+            localStorage.setItem('role_' + cleanKey, 'สมาชิกทั่วไป');
+            localStorage.setItem('coins_' + cleanKey, '0');
+
+            // 5. ล็อกอินอัตโนมัติ
+            const sessionData = {
+                username: newID,
+                name: displayName,
+                role: 'สมาชิกทั่วไป',
+                isAdmin: false,
+                isBanned: false
+            };
+            localStorage.setItem('activeUser', JSON.stringify(sessionData));
+
+            // 6. แสดงผลลัพธ์และแจ้งเตือน ID
+            document.getElementById('register-form').style.display = 'none'; // ซ่อนฟอร์ม
+            const idDisplay = document.getElementById('success-id-display');
+            idDisplay.innerHTML = `🎉 สมัครสำเร็จ!<br>รหัสสมาชิกของคุณคือ: ${newID}<br><span style="font-size:14px; color:#ccc;">(กรุณาจำรหัสนี้เพื่อใช้เข้าสู่ระบบ)</span>`;
+            idDisplay.style.display = 'block';
+
+            showMessage(msg, "✅ กำลังเข้าสู่ระบบอัตโนมัติ...", "success");
+            
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 3000); // รอ 3 วิ ให้คนจำรหัสทัน
+        });
+
+        function showMessage(element, text, type) {
+            element.textContent = text;
+            element.style.display = "block";
+            if (type === "error") {
+                element.style.backgroundColor = "rgba(255, 71, 87, 0.1)";
+                element.style.color = "#ff4757";
+                element.style.border = "1px solid #ff4757";
+            } else {
+                element.style.backgroundColor = "rgba(46, 204, 113, 0.1)";
+                element.style.color = "#2ecc71";
+                element.style.border = "1px solid #2ecc71";
+            }
+        }
+    </script>
+</body>
+</html>

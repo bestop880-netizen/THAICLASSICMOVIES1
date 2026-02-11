@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คลังภาพยนตร์ไทย | ยุคเปลี่ยนผ่าน พ.ศ. 2550 - 2559</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@200;300;400;500;600&family=Kodchasan:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --disney-blue: #1a1d29;
+            --disney-dark: #090b13;
+            --accent-blue: #00d2ff;
+            --imdb-yellow: #F5C518;
+            --shine-gradient: linear-gradient(120deg, transparent 0%, transparent 40%, rgba(255, 255, 255, 0.4) 50%, transparent 60%, transparent 100%);
+        }
+
+        /* 🖋️ บังคับ Mitr ทั้งเว็บ */
+        body, input, button, .nav-item, .footer-links, .section-label, .movie-title, .hero-content-text p, .copyright-bar {
+            font-family: 'Mitr', sans-serif !important;
+            font-weight: 300 !important;
+        }
+
+        body {
+            background-color: var(--disney-blue);
+            background-image: radial-gradient(circle at top, #2b3044 0%, #1a1d29 100%);
+            color: #f9f9f9;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* 🎬 Hero Section */
+        .hero-collage {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background-color: var(--disney-dark);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        .collage-bg {
+            position: absolute;
+            right: -5%; top: 0;
+            width: 70%; height: 100%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 15px;
+            transform: rotate(-10deg) scale(1.1);
+            opacity: 0.3;
+            z-index: 1;
+        }
+
+        .collage-item {
+            width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            animation: float 8s infinite ease-in-out;
+        }
+        .collage-item:nth-child(even) { animation-delay: 2s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .hero-collage::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(90deg, var(--disney-blue) 30%, rgba(26,29,41,0.7) 60%, transparent 100%);
+            z-index: 2;
+        }
+
+        .hero-content-text {
+            position: relative;
+            z-index: 10;
+            margin-left: 80px;
+            max-width: 600px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-content-text h1 {
+            font-size: 55px;
+            font-weight: 800;
+            margin: 0;
+            line-height: 1.1;
+            background: linear-gradient(to bottom, #fff 0%, var(--imdb-yellow) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -2px;
+        }
+
+        .hero-subtitle {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: var(--accent-blue);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 🎮 Interaction Bar & Search */
+        .interaction-container {
+            max-width: 1200px;
+            margin: -40px auto 40px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 20;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .modern-search {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(25px);
+            border-radius: 15px;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modern-search:focus-within {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-blue);
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+        }
+
+        .modern-search input {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 18px;
+            margin-left: 15px;
+            width: 100%;
+            outline: none;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.05);
+            padding: 10px 25px;
+            border-radius: 12px;
+            border-left: 4px solid var(--imdb-yellow);
+            backdrop-filter: blur(10px);
+        }
+
+        /* 🎬 Movie Grid */
+        .section-label {
+            max-width: 1200px;
+            margin: 0 auto 20px;
+            padding: 0 20px;
+            font-size: 24px;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-label::before {
+            content: '';
+            width: 5px; height: 25px;
+            background: var(--imdb-yellow);
+            border-radius: 10px;
+        }
+
+        .movie-grid-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+        }
+
+        .movie-card {
+            position: relative;
+            aspect-ratio: 2 / 3;
+            border-radius: 15px;
+            overflow: hidden;
+            background-color: #1a1a1a;
+            transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .movie-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -150%;
+            width: 100%; height: 100%;
+            background: var(--shine-gradient);
+            transform: skewX(-20deg);
+            z-index: 2;
+            transition: 0.6s;
+        }
+        .movie-card:hover::before { left: 150%; }
+
+        .movie-card:hover {
+            transform: scale(1.08) translateY(-10px);
+            border-color: rgba(255,255,255,0.5);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+
+        .movie-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .movie-card:hover img { filter: brightness(0.4); }
+
+        .card-overlay {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column; justify-content: flex-end;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(0,0,0,1) 0%, transparent 60%);
+            opacity: 0; transition: 0.3s;
+            z-index: 3;
+        }
+        .movie-card:hover .card-overlay { opacity: 1; }
+
+        .movie-title { font-size: 22px; font-weight: 800; color: #fff; margin: 0 0 5px 0; line-height: 1.2; }
+        .movie-date-big { font-size: 16px; color: var(--imdb-yellow); font-weight: 700; margin: 0; }
+
+        .movie-rating {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(0,0,0,0.85); color: var(--imdb-yellow);
+            padding: 5px 10px; border-radius: 8px;
+            font-weight: 800; font-size: 14px;
+            border: 1px solid var(--imdb-yellow); z-index: 5;
+            backdrop-filter: blur(5px);
+        }
+
+        .heart-btn {
+            position: absolute; top: 15px; left: 15px;
+            background: rgba(0,0,0,0.5); color: #fff;
+            border: none; width: 35px; height: 35px; border-radius: 50%;
+            cursor: pointer; z-index: 10; transition: 0.3s;
+        }
+        .heart-btn:hover { background: white; color: #ff4b2b; transform: scale(1.2); }
+
+        /* 🚩 Footer Styles */
+        .footer-premium {
+            background-color: var(--disney-dark);
+            padding: 80px 40px 30px;
+            margin-top: 50px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; }
+        .footer-col h4 { color: var(--accent-blue); font-size: 18px; margin-bottom: 25px; font-weight: 700; text-transform: uppercase; }
+        .footer-links { list-style: none; padding: 0; margin: 0; }
+        .footer-links a { color: #888; font-size: 15px; transition: 0.3s; display: flex; align-items: center; gap: 10px; margin-bottom: 15px; text-decoration: none; }
+        .footer-links a:hover { color: #fff; transform: translateX(8px); }
+        .member-stats-footer { background: rgba(255,255,255,0.03); padding: 20px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.05); }
+        .copyright-bar { text-align: center; padding-top: 50px; margin-top: 50px; border-top: 1px solid rgba(255,255,255,0.05); color: #444; font-size: 13px; }
+
+        /* 💎 Improved User Panel */
+        .main-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 4%; height: 80px; position: fixed; top: 0; width: 100%; z-index: 9999;
+            background: rgba(9, 11, 19, 0.85); backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.1); box-sizing: border-box;
+        }
+        .user-area { margin-left: auto; }
+        .user-panel { 
+            display: flex; align-items: center; gap: 10px; 
+            background: rgba(255, 255, 255, 0.1); padding: 5px 10px 5px 15px; 
+            border-radius: 100px; border: 1px solid rgba(255, 255, 255, 0.15); 
+            backdrop-filter: blur(20px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); transition: 0.3s;
+        }
+        .user-panel:hover { border-color: var(--accent-blue); transform: translateY(-2px); }
+        .user-info-group { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .user-avatar-mini { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--imdb-yellow); object-fit: cover; }
+        .user-text-box { display: flex; flex-direction: column; line-height: 1.2; }
+        .user-name-label { color: #fff; font-size: 13px; font-weight: 500 !important; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+        .user-meta-small { display: flex; gap: 5px; font-size: 10px; align-items: center; }
+        .user-coin-badge { color: var(--imdb-yellow); font-weight: 600 !important; }
+        .user-role-badge-mini { color: var(--accent-blue); font-weight: 600 !important; text-transform: uppercase; }
+        .fav-link-icon { background: linear-gradient(135deg, #ff4b2b, #ff416c); color: white !important; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 14px; transition: 0.3s; }
+        .fav-link-icon:hover { transform: scale(1.1); }
+        .logout-link { color: rgba(255, 255, 255, 0.5); font-size: 10px; cursor: pointer; padding-left: 10px; border-left: 1px solid rgba(255,255,255,0.2); white-space: nowrap; transition: 0.2s; }
+        .logout-link:hover { color: #ff4b2b; }
+
+        /* 🔔 Custom Modal */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 10000; backdrop-filter: blur(10px); }
+        .modal-box { background: #1a1d29; padding: 40px; border-radius: 25px; text-align: center; border: 2px solid var(--imdb-yellow); width: 90%; max-width: 400px; box-shadow: 0 0 30px rgba(245, 197, 24, 0.3); animation: popIn 0.4s ease-out; }
+        .modal-btn { background: var(--imdb-yellow); color: #000; border: none; padding: 12px 30px; border-radius: 50px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 20px; transition: 0.3s; }
+        .modal-btn:hover { transform: scale(1.05); box-shadow: 0 0 15px var(--imdb-yellow); }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body class="index-page" onclick="initAudio()">
+
+    <audio id="snd-hover" src="sounds/click.mp3"></audio>
+    <audio id="snd-click" src="sounds/click.mp3"></audio>
+    <audio id="snd-heart" src="sounds/heart.wav"></audio>
+
+    <div class="modal-overlay" id="custom-modal">
+        <div class="modal-box">
+            <div id="m-icon" style="font-size: 60px; margin-bottom: 20px;"></div>
+            <h3 id="m-title" style="color:var(--imdb-yellow); font-family: 'Kodchasan'; font-size: 24px; margin: 0 0 10px;"></h3>
+            <p id="m-desc" style="margin: 0; color:#ccc; font-size: 16px; line-height: 1.5;"></p>
+            <button onclick="closeModal()" class="modal-btn">ตกลง</button>
+        </div>
+    </div>
+
+    <header class="main-header">
+        <div class="logo" onclick="window.location.href='index.html'" onmouseover="playHover()" style="cursor:pointer; color:#fff; font-weight:bold; font-size:22px;">THAI CLASSIC</div>
+        <nav class="main-nav" style="margin-left: 30px; display: flex; gap: 20px;">
+            <a href="index.html" class="nav-item" onmouseover="playHover()">หน้าหลัก</a>
+            <a href="movies-2540-2549.html" class="nav-item" onmouseover="playHover()">ยุคทอง</a>
+            <a href="movies-2550-2559.html" class="nav-item active" onmouseover="playHover()">ยุคเปลี่ยนผ่าน</a>
+            <a href="movies-2560-2568.html" class="nav-item" onmouseover="playHover()">ยุคร่วมสมัย</a>
+            <a href="Addmin.html" class="nav-item" onmouseover="playHover()">เกี่ยวกับเรา</a>
+        </nav>
+        <div class="user-area" id="user-header-area"></div>
+    </header>
+
+    <div class="hero-collage">
+        <div class="collage-bg">
+            <div class="collage-item" style="background-image: url('img/101.jpg');"></div>
+            <div class="collage-item" style="background-image: url('img/111.jpg');"></div>
+            <div class="collage-item" style="background-image: url('img/121.jpg');"></div>
+            <div class="collage-item" style="background-image: url('img/131.jpg');"></div>
+            <div class="collage-item" style="background-image: url('img/141.jpg');"></div>
+            <div class="collage-item" style="background-image: url('img/151.jpg');"></div>
+            <div class="collage-item" style="background-image: url('img/161.jpg');"></div>
+            <div class="collage-item" style="background-image: url('img/171.jpg');"></div>
+        </div>
+        <div class="hero-content-text">
+            <div class="hero-subtitle">The Transition Era</div>
+            <h1>ยุคเปลี่ยนผ่าน<br>ของหนังไทย</h1>
+            <p style="margin: 20px 0; color: #bbb; font-size: 1.1rem; line-height: 1.6;">
+                รวมผลงานระดับมาสเตอร์พีซในช่วงปี พ.ศ. 2550 - 2559<br>สัมผัสจิตวิญญาณและความคิดสร้างสรรค์ที่ไม่มีวันตาย
+            </p>
+        </div>
+    </div>
+
+    <div class="interaction-container">
+        <div class="modern-search">
+            <i class="icon-search" style="color:var(--accent-blue); font-size: 20px;"></i>
+            <input type="text" id="local-search" placeholder="ค้นหาหนังไทย..." onkeyup="filterMovies(this.value)"> 
+        </div>
+        <div class="stat-box">
+            <div style="font-size: 11px; color: #555; font-weight: bold; text-transform: uppercase;">ภาพยนตร์ในหมวดนี้</div>
+            <div style="font-size: 24px; color: var(--imdb-yellow); font-weight: 800;" id="movie-count">0 เรื่อง</div>
+        </div>
+    </div>
+
+    <div class="section-label" id="grid-title">🎥 รายการภาพยนตร์แนะนำ (ยุคเปลี่ยนผ่าน)</div>
+
+    <main class="movie-grid-container" id="movie-grid"></main>
+
+    <footer class="footer-premium">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>ยุคสมัยภาพยนตร์</h4>
+                <ul class="footer-links">
+                    <li><a href="movies-2540-2549.html" onmouseover="playHover()">🎞️ ยุคทอง (2540-2549)</a></li>
+                    <li><a href="movies-2550-2559.html" onmouseover="playHover()">📽️ ยุคเปลี่ยนผ่าน (2550-2559)</a></li>
+                    <li><a href="movies-2560-2568.html" onmouseover="playHover()">🎬 ยุคร่วมสมัย (2560-ปัจจุบัน)</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>บริการสมาชิก</h4>
+                <ul class="footer-links">
+                    <li><a href="member-profile.html" onmouseover="playHover()">👤 ข้อมูลส่วนตัว</a></li>
+                    <li><a href="favorites.html" onmouseover="playHover()">❤️ รายการโปรดของคุณ</a></li>
+                    <li><a href="Addmin.html" onmouseover="playHover()">📄 ติดต่อทีมงาน</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>เกี่ยวกับเรา</h4>
+                <div class="member-stats-footer">
+                    <p style="font-size: 13px; color: #888; margin-bottom: 15px;">คลังภาพยนตร์ไทย รวบรวมข้อมูลเพื่อการศึกษาและอนุรักษ์สื่อบันเทิงไทยให้อยู่คู่สังคมสืบไป</p>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <span style="font-size: 30px; color: var(--accent-blue);">👤</span>
+                        <div>
+                            <div style="font-size: 11px; color: #555; font-weight: bold; text-transform: uppercase;">สมาชิกทั้งหมด</div>
+                            <div style="font-size: 24px; color: var(--imdb-yellow); font-weight: 600;" id="member-count">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="copyright-bar">&copy; 2026 THAI CLASSIC MOVIES. | Cinematic Archive Platform</div>
+    </footer>
+    
+    <script src="user-database.js"></script>
+    <script src="movie-data-global.js"></script> 
+    <script src="scripts.js"></script>
+
+    <script>
+        function playHover() { const snd = document.getElementById('snd-hover'); if(snd) { snd.currentTime = 0; snd.volume = 0.2; snd.play().catch(e => {}); }}
+        function playClick() { const snd = document.getElementById('snd-click'); if(snd) { snd.currentTime = 0; snd.play().catch(e => {}); }}
+        function playHeart() { const snd = document.getElementById('snd-heart'); if(snd) { snd.currentTime = 0; snd.play().catch(e => {}); }}
+        function initAudio() { console.log("Audio Ready"); }
+
+        function goToDetails(id) {
+            playClick();
+            setTimeout(() => { window.location.href = `movie-details.html?id=${id}`; }, 300);
+        }
+
+        function getLiveRating(movieId, baseRating) {
+            const revs = JSON.parse(localStorage.getItem('rev_' + movieId)) || [];
+            if (revs.length === 0) return baseRating.toFixed(1);
+            const baseWeight = 10;
+            const sumUserScores = revs.reduce((acc, curr) => acc + parseFloat(curr.score), 0);
+            return ((parseFloat(baseRating) * baseWeight + sumUserScores) / (baseWeight + revs.length)).toFixed(1);
+        }
+
+        // 🛡️ กรองเฉพาะหนังยุค 2550-2559 สำหรับหน้าแรก
+        function getEraMovies() {
+            if (typeof globalMovieData === 'undefined') return [];
+            return globalMovieData.filter(m => {
+                const year = parseInt(m.date);
+                return year >= 2550 && year <= 2559;
+            });
+        }
+
+        function renderMovieCards(dataList) {
+            const grid = document.getElementById('movie-grid');
+            if (!grid) return;
+            grid.innerHTML = ''; 
+            document.getElementById('movie-count').innerText = `${dataList.length} เรื่อง`;
+
+            dataList.forEach(movie => {
+                const liveRating = getLiveRating(movie.id, parseFloat(movie.rating));
+                const card = document.createElement('div');
+                card.className = 'movie-card';
+                card.onmouseover = playHover; 
+                card.onclick = () => goToDetails(movie.id);
+                card.innerHTML = `
+                    <button class="heart-btn" onclick="event.stopPropagation(); playHeart(); toggleFavorite('${movie.id}', '${movie.title}', '${movie.poster}')">❤️</button>
+                    <div class="movie-rating">★ ${liveRating}</div>
+                    <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='img/default.jpg'">
+                    <div class="card-overlay">
+                        <h3 class="movie-title">${movie.title}</h3>
+                        <p class="movie-date-big">ปีที่ฉาย: ${movie.date}</p>
+                    </div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        // 🔍 ระบบค้นหา Global Search (หาเจอทุกยุค)
+        window.filterMovies = function(searchTerm) {
+            const gridTitle = document.getElementById('grid-title');
+            
+            if (!searchTerm.trim()) {
+                renderMovieCards(getEraMovies());
+                gridTitle.innerText = "🎥 รายการภาพยนตร์แนะนำ (ยุคเปลี่ยนผ่าน)";
+                return;
+            }
+
+            if (typeof globalMovieData !== 'undefined') {
+                const results = globalMovieData.filter(movie => movie.title.toLowerCase().includes(searchTerm.toLowerCase()));
+                renderMovieCards(results);
+                gridTitle.innerHTML = `🔍 ผลการค้นหาจากทุกยุค: "${searchTerm}"`;
+            }
+        };
+
+        // 🔔 Modal System
+        function showModal(icon, title, desc) {
+            document.getElementById('m-icon').innerText = icon;
+            document.getElementById('m-title').innerText = title;
+            document.getElementById('m-desc').innerText = desc;
+            document.getElementById('custom-modal').style.display = 'flex';
+        }
+        function closeModal() { document.getElementById('custom-modal').style.display = 'none'; }
+
+        function toggleFavorite(id, title, img) {
+            const user = JSON.parse(localStorage.getItem('activeUser'));
+            if(!user) return showModal('🔒', 'แจ้งเตือน', 'กรุณาเข้าสู่ระบบก่อนครับ');
+            
+            const cleanKey = user.name.toLowerCase().trim();
+            const favKey = `fav_${cleanKey}`;
+            let favorites = JSON.parse(localStorage.getItem(favKey)) || [];
+            
+            if (favorites.find(m => m.id === id)) {
+                showModal('✅', 'มีอยู่แล้ว', `เรื่อง "${title}" อยู่ในรายการโปรดแล้วครับ`);
+            } else {
+                favorites.push({ id, title, img });
+                localStorage.setItem(favKey, JSON.stringify(favorites));
+                showModal('❤️', 'สำเร็จ', `เพิ่ม "${title}" เข้าสู่รายการโปรดเรียบร้อยแล้ว`);
+            }
+        }
+
+        // 💎 Header User Panel
+        function initUserSystem() {
+            const user = JSON.parse(localStorage.getItem('activeUser'));
+            const area = document.getElementById('user-header-area');
+            if (user) {
+                const cleanKey = user.name.toLowerCase().trim();
+                const coins = localStorage.getItem(`coins_${cleanKey}`) || "0";
+                const savedAvatar = localStorage.getItem(`profile_img_${cleanKey}`) || "https://via.placeholder.com/34/222/F5C518?text=👤";
+                const role = user.role || "ผู้ชมทั่วไป";
+                
+                area.innerHTML = `
+                    <div class="user-panel">
+                        <div class="user-info-group" onclick="window.location.href='member-profile.html'">
+                            <img src="${savedAvatar}" class="user-avatar-mini">
+                            <div class="user-text-box">
+                                <span class="user-name-label">${user.name}</span>
+                                <div class="user-meta-small">
+                                    <span class="user-coin-badge">🪙 ${Number(coins).toLocaleString()}</span>
+                                    <span class="user-role-badge-mini">${role}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="favorites.html" class="fav-link-icon">❤️</a>
+                        <div class="logout-link" onclick="logoutUser()">Logout</div>
+                    </div>`;
+            } else {
+                area.innerHTML = `<a href="login.html" class="nav-item" style="color:var(--imdb-yellow); border:1px solid var(--imdb-yellow); padding:5px 15px; border-radius:20px;">เข้าสู่ระบบ</a>`;
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('activeUser');
+            window.location.href = 'index.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMovieCards(getEraMovies());
+            initUserSystem();
+            const members = JSON.parse(localStorage.getItem('all_members_list') || "[]");
+            if (document.getElementById('member-count')) document.getElementById('member-count').textContent = members.length;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+/* ================================================= */
+/* 🏰 Styles.css (Disney+ Style - Prompt & Kodchasan) */
+/* ================================================= */
+
+/* ✅ นำเข้าฟอนต์จาก Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@200;300;400;500;600;700&family=Kodchasan:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg-main: #1a1d29;       
+    --bg-card: #1f2333;       
+    --primary: #00d2ff;       
+    --primary-glow: rgba(0, 210, 255, 0.6);
+    --text-color: #f9f9f9;    
+    --nav-bg: #090b13;        
+    
+    /* 🖋️ ตั้งค่าฟอนต์ */
+    --font-main: 'Prompt', sans-serif;        
+    --font-branding: 'Kodchasan', sans-serif; 
+}
+
+/* --- 1. การตั้งค่าพื้นฐาน --- */
+body {
+    font-family: var(--font-main);
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-main);
+    background-image: radial-gradient(circle at top, #2b3044 0%, var(--bg-main) 70%);
+    color: var(--text-color);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    font-weight: 300;
+}
+
+/* 🖋️ บังคับใช้ Prompt กับเนื้อหาทั่วไป */
+input, button, .nav-item, .footer-links, .movie-title, 
+.movie-date-big, p, span, div, .user-name-label, a, li {
+    font-family: var(--font-main) !important;
+}
+
+/* 🖋️ บังคับใช้ Kodchasan กับหัวข้อใหญ่ */
+h1, h2, h3, h4,
+.hero-content-text h1, 
+.banner-text h1, 
+.grid-header h2, 
+.promo-banner h3, 
+.section-label,
+.logo,
+.footer-col h4 {
+    font-family: var(--font-branding) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0px;
+}
+
+/* ปรับแต่ง Hero Text */
+.hero-content-text h1 {
+    font-size: 60px !important;
+    line-height: 1.1;
+    background: linear-gradient(to bottom, #fff 30%, #F5C518 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5));
+}
+
+/* ✨ ปรับแต่งโลโก้ให้มีลูกเล่น (Updated) */
+.logo {
+    font-size: 26px !important;
+    font-weight: 800 !important; /* หนาพิเศษ */
+    letter-spacing: 1px;
+    cursor: pointer;
+    padding: 5px 0;
+    display: inline-block;
+    
+    /* เทคนิคไล่สีตัวหนังสือ (White -> Blue -> White) */
+    background: linear-gradient(90deg, #ffffff, #00d2ff, #ffffff);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    
+    /* ตั้งค่า Animation */
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+}
+
+/* เอฟเฟกต์ตอนเอาเมาส์ชี้โลโก้ (Hover) */
+.logo:hover {
+    background-position: right center; /* เลื่อนสีให้วิ่ง */
+    transform: scale(1.1) rotate(-2deg); /* ขยายและเอียงนิดๆ ให้ดูสนุก */
+    filter: drop-shadow(0 0 20px var(--primary-glow)); /* เรืองแสงนีออน */
+}
+
+a { text-decoration: none; color: inherit; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+/* --- 2. 🏰 Header & Navigation --- */
+.main-header {
+    background-color: rgba(9, 11, 19, 0.95);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 40px;
+    height: 75px; 
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); 
+    position: sticky;
+    top: 0;
+    z-index: 2000;
+    backdrop-filter: blur(20px) saturate(180%);
+}
+
+.main-nav {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-grow: 1;
+}
+
+.nav-item {
+    position: relative;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 15px;
+    padding: 10px 18px;
+    font-weight: 400;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+}
+
+.nav-item::after {
+    content: '';
+    position: absolute;
+    width: 0%;
+    height: 2px;
+    bottom: 4px;
+    left: 50%;
+    background-color: var(--primary);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateX(-50%);
+    box-shadow: 0 0 10px var(--primary);
+}
+
+.nav-item:hover { color: #fff; transform: translateY(-2px); }
+.nav-item:hover::after, .nav-item.active::after { width: 50%; }
+.nav-item.active { color: #fff; font-weight: 600; }
+
+/* --- 3. 👤 User Area --- */
+.user-panel { 
+    display: flex; align-items: center; gap: 10px; 
+    background: rgba(255, 255, 255, 0.1); padding: 5px 10px 5px 15px; 
+    border-radius: 100px; border: 1px solid rgba(255, 255, 255, 0.15); 
+    backdrop-filter: blur(20px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); transition: 0.3s;
+}
+.user-panel:hover { border-color: var(--primary); transform: translateY(-2px); }
+
+/* --- 4. 🔍 Search Box --- */
+.search-container {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 50px;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    width: 240px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.search-container:focus-within {
+    background: rgba(255, 255, 255, 1);
+    width: 320px;
+    box-shadow: 0 0 30px var(--primary-glow);
+}
+
+.search-container:focus-within .search-input { color: #000; }
+
+/* --- 5. 🎬 Movie Grid & Cards --- */
+.grid-container, .movie-grid-container {
+    display: grid;
+    gap: 30px;
+    padding: 40px;
+    max-width: 1400px; 
+    margin: 0 auto;
+}
+
+.movie-card {
+    position: relative;
+    height: 380px;
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: var(--bg-card);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.movie-card:hover { transform: scale(1.05); border-color: #fff; z-index: 10; }
+.movie-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+.movie-card:hover img { transform: scale(1.1); filter: brightness(0.6); }
+
+.movie-title { 
+    font-size: 18px; 
+    font-weight: 500;
+    color: #fff; 
+    line-height: 1.3;
+    letter-spacing: 0.3px;
+}
+
+/* --- 6. 🚩 Footer --- */
+.main-footer, .footer-premium {
+    background-color: #090b13;
+    color: #888;
+    padding: 60px 40px 30px;
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+#member-count { font-size: 36px; font-weight: 600; color: var(--primary); text-shadow: 0 0 15px var(--primary-glow); }
+
+/* --- 8. 🔍 Icons --- */
+.icon-user::before { content: "👤"; margin-right: 8px; color: var(--primary); } 
+.icon-search::before { content: "🔍"; margin-right: 8px; color: #777; }
+
+/* ================================================= */
+/* 🛠️ แก้ไขพื้นที่ว่าง เฉพาะหน้าหมวดหมู่หนัง (ยุคต่างๆ) */
+/* ================================================= */
+
+body:not(.index-page) .hero-collage { height: 320px !important; }
+body:not(.index-page) .hero-content-text { margin-left: 60px; }
+body:not(.index-page) .hero-content-text h1 { font-size: 50px !important; } 
+body:not(.index-page) .interaction-container { margin-top: -40px !important; margin-bottom: 10px !important; }
+body:not(.index-page) .section-label { 
+    margin-top: 5px !important; 
+    margin-bottom: 10px !important; 
+    font-family: var(--font-branding) !important;
+    font-size: 24px !important;
+}
+body:not(.index-page) .movie-grid-container { padding-top: 5px !important; }

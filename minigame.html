@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Super Movie Quiz Pro | THAI CLASSIC MOVIES</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #f1c40f; --neon-red: #ff2e2e; --neon-green: #2eff7e; --dark-bg: #080808; }
+        body { background: var(--dark-bg); color: #fff; font-family: 'Sarabun', sans-serif; overflow-x: hidden; margin: 0; }
+        
+        #flash-overlay { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events: none; z-index: 999; opacity: 0; transition: opacity 0.2s; }
+        
+        .game-wrapper { max-width: 550px; margin: 40px auto; padding: 35px; background: rgba(20, 20, 20, 0.8); backdrop-filter: blur(20px); border-radius: 40px; border: 2px solid rgba(241, 196, 15, 0.2); text-align: center; box-shadow: 0 0 50px rgba(0,0,0,1), 0 0 20px rgba(241, 196, 15, 0.1); position: relative; }
+        .game-header h2 { font-family: 'Orbitron', sans-serif; font-size: 28px; background: linear-gradient(180deg, #fff 0%, var(--gold) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; filter: drop-shadow(0 0 10px rgba(241, 196, 15, 0.5)); }
+        
+        .stats-grid { display: flex; justify-content: space-around; gap: 15px; margin: 25px 0; }
+        .stat-card { background: linear-gradient(145deg, #151515, #222); padding: 15px 25px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); flex: 1; }
+        .stat-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-value { font-weight: bold; color: var(--gold); font-size: 22px; font-family: 'Orbitron'; }
+        
+        .poster-container { width: 100%; height: 400px; border-radius: 25px; margin-bottom: 20px; overflow: hidden; border: 3px solid #333; box-shadow: 0 15px 35px rgba(0,0,0,0.8); position: relative; }
+        #quest-poster { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(0.2, 1, 0.3, 1); }
+        
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .btn-option { padding: 20px; background: #1a1a1a; border: 1px solid #333; color: #fff; border-radius: 18px; cursor: pointer; font-size: 19px; font-weight: 700; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+        .btn-option:hover:not(:disabled) { border-color: var(--gold); background: #222; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+        
+        .correct-ans { background: var(--neon-green) !important; color: #000 !important; border: none !important; box-shadow: 0 0 30px var(--neon-green) !important; }
+        .wrong-ans { background: var(--neon-red) !important; border: none !important; box-shadow: 0 0 30px var(--neon-red) !important; }
+        
+        .shake-wrapper { animation: shake-game 0.4s ease-in-out; }
+        @keyframes shake-game { 0%, 100% { transform: translate(0,0); } 20% { transform: translate(-10px, 5px); } 40% { transform: translate(10px, -5px); } 60% { transform: translate(-10px, -5px); } 80% { transform: translate(10px, 5px); } }
+        
+        .particle-coin { position: fixed; pointer-events: none; font-size: 24px; z-index: 10000; animation: shoot-coin 1s ease-out forwards; }
+        @keyframes shoot-coin { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0.5); opacity: 0; } }
+        
+        /* 🛡️ ปุ่ม Reset สำหรับ Admin เท่านั้น */
+        #dev-reset { 
+            position: fixed; bottom: 10px; right: 10px; 
+            opacity: 0.3; font-size: 12px; cursor: pointer; color: var(--gold); 
+            background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 5px;
+            display: none; /* ซ่อนไว้ก่อน */
+        }
+        #dev-reset:hover { opacity: 1; }
+        
+        /* 💎 User Panel */
+        .user-panel { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 50px; }
+        .user-name-label { color: #FFD700; font-weight: bold; font-size: 14px; cursor: pointer; }
+        .logout-link { color: #aaa; font-size: 11px; cursor: pointer; margin-left: 5px; }
+
+        /* 🔥 Custom Modal */
+        .modal-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center; 
+            z-index: 9999; opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-box { 
+            background: rgba(20, 20, 20, 0.95); border: 2px solid var(--gold);
+            padding: 30px; border-radius: 20px; text-align: center;
+            max-width: 350px; width: 90%; transform: scale(0.8); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 30px rgba(241, 196, 15, 0.2);
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+        .modal-icon { font-size: 60px; margin-bottom: 15px; display: block; animation: bounce 1s infinite; }
+        .modal-title { font-size: 24px; font-weight: bold; margin-bottom: 10px; color: var(--gold); font-family: 'Orbitron'; }
+        .modal-desc { font-size: 16px; color: #ccc; margin-bottom: 20px; line-height: 1.5; }
+        .modal-btn { 
+            background: linear-gradient(135deg, var(--gold), #d35400); 
+            color: #000; border: none; padding: 12px 30px; 
+            border-radius: 50px; font-weight: bold; cursor: pointer; 
+            font-size: 16px; transition: 0.2s; box-shadow: 0 5px 15px rgba(241, 196, 15, 0.4);
+        }
+        .modal-btn:hover { transform: scale(1.05); filter: brightness(1.2); }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    </style>
+</head>
+<body onclick="initAudio()">
+
+    <div id="flash-overlay"></div>
+    <audio id="snd-hover" src="sounds/click.mp3"></audio>
+    <audio id="snd-click" src="sounds/click.mp3"></audio>
+    <audio id="snd-heart" src="sounds/heart.wav"></audio>
+
+    <header class="main-header">
+        <div class="logo nav-item" onclick="window.location.href='index.html'" style="cursor:pointer">THAI CLASSIC MOVIES</div>
+        <div class="user-area" id="user-header-area"></div>
+    </header>
+
+    <div class="game-wrapper" id="game-main-box">
+        <div id="game-play-zone">
+            <div class="game-header">
+                <h2>MASTER QUIZ</h2>
+                <p style="color: #666; font-size: 14px; margin-top: 5px;">ทายปี พ.ศ. หนังถูกรับ 1 คอยน์</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">DAILY QUOTA</div>
+                    <div class="stat-value" id="count-ui">0/5</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">YOUR COINS</div>
+                    <div class="stat-value" id="coins-ui">0 🪙</div>
+                </div>
+            </div>
+
+            <div class="poster-container">
+                <img id="quest-poster" src="" alt="Quiz">
+            </div>
+            <h3 id="quest-title" style="margin: 0 0 20px; font-size: 22px; color: var(--gold); text-shadow: 0 0 10px rgba(241,196,15,0.3);">?</h3>
+
+            <div class="options-grid" id="btn-container"></div>
+        </div>
+
+        <div id="game-finish-zone" style="display: none; padding: 50px 0;">
+            <div style="font-size: 80px; filter: drop-shadow(0 0 20px var(--gold));">👑</div>
+            <h2 style="font-family: 'Orbitron'; font-size: 30px; color: var(--gold);">MISSION COMPLETE</h2>
+            <p style="color: #aaa; margin: 20px 0;">วันนี้คุณเล่นครบโควตา 5 ครั้งแล้วครับ<br>พรุ่งนี้กลับมาเล่นใหม่ได้อีกครั้ง!</p>
+            <a href="index.html" class="btn-option nav-item" style="width: 250px; margin: 0 auto; background: var(--gold); color: #000; font-weight: bold; text-decoration: none;">
+                กลับหน้าหลัก
+            </a>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="custom-modal">
+        <div class="modal-box">
+            <span class="modal-icon" id="m-icon">🎉</span>
+            <div class="modal-title" id="m-title">ยินดีด้วย!</div>
+            <div class="modal-desc" id="m-desc">คุณได้รับรางวัลแล้ว</div>
+            <button class="modal-btn" onclick="closeModal()">ตกลง</button>
+        </div>
+    </div>
+
+    <div id="dev-reset" onclick="devReset()">[ADMIN RESET]</div>
+
+    <script src="user-database.js"></script>
+    <script src="scripts.js"></script>
+    <script>
+        function playHover() { const snd = document.getElementById('snd-hover'); if(snd) { snd.currentTime = 0; snd.volume = 0.2; snd.play().catch(e => {}); }}
+        function playClick() { const snd = document.getElementById('snd-click'); if(snd) { snd.currentTime = 0; snd.play().catch(e => {}); }}
+        function playWin() { const snd = document.getElementById('snd-heart'); if(snd) { snd.currentTime = 0; snd.play().catch(e => {}); }}
+        function initAudio() { console.log("Audio Ready"); }
+
+        const quizList = [
+            { title: 'ฉลาดเกมส์โกง', year: 2560, img: 'img/201.jpg' }, { title: 'ไทบ้าน เดอะซีรีส์', year: 2560, img: 'img/202.jpg' },
+            { title: 'ส่ม ภัค เสี่ยน', year: 2560, img: 'img/203.jpg' }, { title: 'มิสเตอร์เฮิร์ท', year: 2560, img: 'img/204.jpg' },
+            { title: 'Die Tomorrow', year: 2560, img: 'img/205.jpg' }, { title: 'เพื่อน..ที่ระลึก', year: 2560, img: 'img/206.jpg' },
+            { title: 'น้อง.พี่.ที่รัก', year: 2561, img: 'img/212.jpg' }, { title: 'โฮมสเตย์', year: 2561, img: 'img/213.jpg' },
+            { title: 'Friend Zone', year: 2562, img: 'img/221.jpg' }, { title: 'แสงกระสือ', year: 2562, img: 'img/222.jpg' },
+            { title: 'ร่างทรง', year: 2564, img: 'img/243.jpg' }, { title: '4 KINGS', year: 2564, img: 'img/244.jpg' },
+            { title: 'บุพเพสันนิวาส ๒', year: 2565, img: 'img/255.jpg' }, { title: 'สัปเหร่อ', year: 2566, img: 'img/267.jpg' },
+            { title: 'ธี่หยด', year: 2566, img: 'img/268.jpg' }, { title: 'หลานม่า', year: 2567, img: 'img/279.jpg' },
+            { title: 'วิมานหนาม', year: 2567, img: 'img/281.jpg' }, { title: 'แม่หยัว', year: 2568, img: 'img/298.jpg' }
+        ];
+
+        let activeUser = null;
+        let rightYear = 0;
+        let nextStepCallback = null;
+        let isAdmin = false;
+
+        // --- 🛠️ Logic เกม ---
+        function startQuizGame() {
+            const userStr = localStorage.getItem('activeUser');
+            if(!userStr) { 
+                showModal('🔒', 'แจ้งเตือน', 'กรุณาเข้าสู่ระบบก่อนเล่นเกม');
+                nextStepCallback = () => { window.location.href = 'login.html'; };
+                return; 
+            }
+            const userObj = JSON.parse(userStr);
+            const rawName = userObj.username || userObj.name;
+            activeUser = rawName.toLowerCase().trim();
+            isAdmin = userObj.isAdmin === true; // เช็คสถานะแอดมิน
+
+            if(isAdmin) {
+                document.getElementById('dev-reset').style.display = 'block'; // โชว์ปุ่มรีเซ็ตให้แอดมิน
+            }
+
+            if(window.updateHeaderLoginStatus) window.updateHeaderLoginStatus();
+            setupQuiz();
+        }
+
+        function refreshGameData() {
+            const coins = localStorage.getItem(`coins_${activeUser}`) || "0";
+            const count = localStorage.getItem(`gameCount_${activeUser}`) || "0";
+            document.getElementById('coins-ui').innerText = `${Number(coins).toLocaleString()} 🪙`;
+            document.getElementById('count-ui').innerText = `${count} / 5`;
+        }
+
+        function setupQuiz() {
+            const todayStr = new Date().toDateString();
+            const dateKey = `gameDate_${activeUser}`;
+            const countKey = `gameCount_${activeUser}`;
+
+            if (localStorage.getItem(dateKey) !== todayStr) {
+                localStorage.setItem(countKey, "0");
+                localStorage.setItem(dateKey, todayStr);
+            }
+
+            const playCount = parseInt(localStorage.getItem(countKey) || "0");
+            if (playCount >= 5) {
+                document.getElementById('game-play-zone').style.display = 'none';
+                document.getElementById('game-finish-zone').style.display = 'block';
+                return;
+            }
+
+            const randomMovie = quizList[Math.floor(Math.random() * quizList.length)];
+            rightYear = randomMovie.year;
+            
+            document.getElementById('quest-poster').src = randomMovie.img;
+            document.getElementById('quest-title').innerText = randomMovie.title;
+
+            let yearSet = new Set([rightYear]);
+            while(yearSet.size < 4) {
+                yearSet.add(2540 + Math.floor(Math.random() * 29));
+            }
+
+            const container = document.getElementById('btn-container');
+            container.innerHTML = '';
+            
+            Array.from(yearSet).sort(() => 0.5 - Math.random()).forEach(function(yr) {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option';
+                btn.innerText = "พ.ศ. " + yr;
+                btn.onclick = function(e) { validate(yr, btn, e); };
+                btn.onmouseover = playHover;
+                container.appendChild(btn);
+            });
+            refreshGameData();
+        }
+
+        function validate(selected, btnObj, mouseEv) {
+            document.querySelectorAll('.btn-option').forEach(b => b.disabled = true);
+            
+            const played = parseInt(localStorage.getItem(`gameCount_${activeUser}`) || "0");
+            const nextCount = played + 1;
+            localStorage.setItem(`gameCount_${activeUser}`, nextCount);
+
+            const flash = document.getElementById('flash-overlay');
+
+            if (selected === rightYear) {
+                btnObj.classList.add('correct-ans');
+                flash.style.background = "rgba(46, 255, 126, 0.3)";
+                flash.style.opacity = "1";
+                popCoins(mouseEv.clientX, mouseEv.clientY);
+                
+                const coinKey = `coins_${activeUser}`;
+                const currentC = parseInt(localStorage.getItem(coinKey) || "0");
+                localStorage.setItem(coinKey, currentC + 1); 
+                playWin();
+                
+                setTimeout(() => {
+                    showModal('🎉', 'ถูกต้องนะคร้าบ!', 'รับไปเลย <strong style="color:var(--neon-green)">1 คอยน์</strong> สะสม');
+                }, 500);
+
+            } else {
+                btnObj.classList.add('wrong-ans');
+                flash.style.background = "rgba(255, 46, 46, 0.3)";
+                flash.style.opacity = "1";
+                document.getElementById('game-main-box').classList.add('shake-wrapper');
+                playClick();
+
+                setTimeout(() => {
+                    showModal('❌', 'ผิดครับ!', `เฉลยคือ: <strong style="color:var(--gold)">พ.ศ. ${rightYear}</strong>`);
+                }, 500);
+            }
+
+            setTimeout(() => {
+                flash.style.opacity = "0";
+                document.getElementById('game-main-box').classList.remove('shake-wrapper');
+            }, 500);
+
+            nextStepCallback = () => {
+                if (nextCount >= 5) {
+                    document.getElementById('game-play-zone').style.display = 'none';
+                    document.getElementById('game-finish-zone').style.display = 'block';
+                } else {
+                    setupQuiz();
+                }
+            };
+        }
+
+        function popCoins(x, y) {
+            for(let i=0; i<8; i++) {
+                const c = document.createElement('div');
+                c.className = 'particle-coin';
+                c.innerText = '🪙';
+                c.style.left = x + 'px';
+                c.style.top = y + 'px';
+                c.style.setProperty('--tx', (Math.random()-0.5)*300 + "px");
+                c.style.setProperty('--ty', (Math.random()-0.5)*300 + "px");
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 1000);
+            }
+        }
+
+        // --- Modal System ---
+        function showModal(icon, title, desc) {
+            document.getElementById('m-icon').innerText = icon;
+            document.getElementById('m-title').innerText = title;
+            document.getElementById('m-desc').innerHTML = desc;
+            document.getElementById('custom-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            playClick();
+            document.getElementById('custom-modal').classList.remove('active');
+            if (nextStepCallback) {
+                nextStepCallback();
+                nextStepCallback = null;
+            }
+        }
+
+        // 🛡️ Admin Reset Logic
+        function devReset() {
+            if(activeUser && isAdmin) {
+                localStorage.setItem(`gameCount_${activeUser}`, "0");
+                showModal('⚙️', 'Admin Reset', 'รีเซ็ตโควตาการเล่นเรียบร้อยแล้ว');
+                nextStepCallback = () => location.reload();
+            } else {
+                alert('คุณไม่มีสิทธิ์ใช้งานฟังก์ชันนี้');
+            }
+        }
+
+        function initUserSystem() {
+            const user = (localStorage.getItem('activeUser')) ? JSON.parse(localStorage.getItem('activeUser')) : null;
+            const headerArea = document.getElementById('user-header-area');
+            if (user) {
+                const u = user.username || user.name;
+                const cleanKey = u.toLowerCase().trim();
+                const coins = localStorage.getItem(`coins_${cleanKey}`) || "0";
+                
+                headerArea.innerHTML = `
+                    <div class="user-panel">
+                        <div class="user-name-label" onclick="window.location.href='member-profile.html'">👤 ${user.name} (${coins} 🪙)</div>
+                        <a href="favorites.html" class="fav-link-icon">❤️</a>
+                        <span class="logout-link" onclick="localStorage.removeItem('activeUser'); window.location.href='login.html'">Logout</span>
+                    </div>`;
+            } else {
+                headerArea.innerHTML = `<a href="login.html" class="nav-item">เข้าสู่ระบบ</a>`;
+            }
+        }
+
+        window.onload = startQuizGame;
+    </script>
+</body>
+</html>

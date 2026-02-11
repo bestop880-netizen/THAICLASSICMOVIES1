@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คลังภาพยนตร์ไทย | ผลการค้นหา</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS เพิ่มเติมสำหรับหน้านี้ (ใช้ 4 คอลัมน์ เหมือนหน้า Grid List) */
+        .search-results-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 20px;
+            padding: 40px;
+            max-width: 1280px; 
+            margin: 0 auto;
+        }
+        .search-header {
+            max-width: 1280px; 
+            margin: 20px auto 0;
+            padding: 0 40px;
+            color: #E0E0E0;
+        }
+        .search-header h2 {
+            border-bottom: 2px solid #C0392B;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        /* สไตล์ไอคอนเพื่อให้ scripts.js ทำงานได้ดี */
+        .icon-user::before { content: "👤"; margin-right: 5px; } 
+        .icon-search::before { content: "🔍"; margin-right: 5px; } 
+        .icon-login::before { content: "🔑"; margin-right: 5px; }
+        .icon-logout::before { content: "🚪"; margin-right: 5px; }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo">THAI CLASSIC MOVIES</div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-item" onclick="playSound(event, this.href)">หน้าหลัก</a>
+            <a href="movies-2540-2549.html" class="nav-item" onclick="playSound(event, this.href)">ยุคทอง</a>
+            <a href="movies-2550-2559.html" class="nav-item" onclick="playSound(event, this.href)">ยุคเปลี่ยนผ่าน</a>
+            <a href="movies-2560-2568.html" class="nav-item" onclick="playSound(event, this.href)">ยุคร่วมสมัย</a>
+            <a href="Addmin.html" class="nav-item" onclick="playSound(event, this.href)">เกี่ยวกับเรา</a>
+        </nav>
+        <div class="user-area"></div>
+    </header>
+
+    <div class="red-banner-area">
+        <div class="welcome-text" style="font-size: 20px;">
+            🔍 ผลลัพธ์สำหรับคำค้นหา: <span id="search-term-display"></span>
+        </div>
+        <div class="search-container">
+            <i class="icon-search"></i>
+            <input type="text" placeholder="ค้นหาหนังที่คุณอยากดูได้ทันที" class="search-input">
+        </div>
+    </div>
+
+    <div class="search-header">
+        <h2 id="results-count">กำลังโหลดผลการค้นหา...</h2>
+    </div>
+
+    <main class="search-results-container" id="search-results-grid">
+        </main>
+    
+    <footer class="main-footer">
+        <div class="footer-col movie-list-col">
+            <h4 class="col-title">รายการภาพยนตร์</h4>
+            <div class="movie-link-group">
+                <span class="movie-tag">Movies</span>
+                <a href="movies-2540-2549.html">ภาพยนตร์ที่ฉายปี พ.ศ. 2540-2549</a>
+            </div>
+             <div class="movie-link-group">
+                <span class="movie-tag">Movies</span>
+                <a href="movies-2550-2559.html">ภาพยนตร์ที่ฉายปี พ.ศ. 2550-2559</a>
+            </div>
+             <div class="movie-link-group">
+                <span class="movie-tag">Movies</span>
+                <a href="movies-2560-2568.html">ภาพยนตร์ที่ฉายปี พ.ศ. 2560-2568</a>
+            </div>
+        </div>
+        <div class="footer-col about-col">
+            <h4 class="col-title">เกี่ยวกับเรา</h4>
+            <p>เว็บไซต์นี้ถูกสร้างขึ้นเพื่อเป็นแหล่งรวบรวมข้อมูลและภาพยนตร์ไทย ตั้งแต่ปี พ.ศ. 2540 เป็นต้นมา เพราะช่วงเวลานั้นถือเป็นยุคสำคัญของการผลิตหนังไทย เริ่มมีการใช้เทคโนโลยีการถ่ายทำที่ทันสมัยขึ้น และมีภาพยนตร์ที่ยอดเยี่ยมหลายเรื่อง</p>
+        </div>
+    </footer>
+
+    <script src="movie-data-global.js"></script> <script src="scripts.js"></script>
+    
+    <script>
+        // Logic เพื่อแสดงผลการค้นหาจาก Global Database
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchTerm = urlParams.get('q');
+            
+            const resultsGrid = document.getElementById('search-results-grid');
+            const termDisplay = document.getElementById('search-term-display');
+            const countDisplay = document.getElementById('results-count');
+
+            if (!searchTerm || !window.globalMovieData || !resultsGrid) {
+                if (countDisplay) countDisplay.textContent = "ไม่พบคำค้นหาหรือข้อมูลภาพยนตร์";
+                return;
+            }
+
+            // 1. แสดงคำค้นหาใน Header และตั้งค่า Search Input
+            termDisplay.textContent = searchTerm;
+            const searchInput = document.querySelector('.search-input');
+            if (searchInput) {
+                searchInput.value = searchTerm;
+            }
+
+            // 2. กรองข้อมูลจาก Global Database
+            const lowerCaseSearchTerm = searchTerm.toLowerCase();
+            const filteredResults = window.globalMovieData.filter(movie => 
+                // ค้นหาจากชื่อเรื่อง
+                movie.title.toLowerCase().includes(lowerCaseSearchTerm) 
+                // หรือ ค้นหาจากปี (date) 
+                || movie.date.includes(searchTerm) 
+            );
+
+            // 3. แสดงผลลัพธ์
+            resultsGrid.innerHTML = '';
+            if (filteredResults.length === 0) {
+                countDisplay.textContent = `ไม่พบภาพยนตร์ที่ตรงกับ "${searchTerm}"`;
+            } else {
+                countDisplay.textContent = `พบ ${filteredResults.length} เรื่องที่ตรงกับ "${searchTerm}"`;
+                
+                filteredResults.forEach(movie => {
+                    const card = document.createElement('div');
+                    card.className = 'movie-card';
+                    card.style.height = '400px'; 
+
+                    card.innerHTML = `
+                        <img src="${movie.poster}" alt="${movie.title}">
+                        <div class="card-overlay">
+                            <span class="movie-rating">${movie.rating}</span>
+                            <h3 class="movie-title">${movie.title}</h3>
+                            <p class="movie-date">${movie.date}</p>
+                            <button class="detail-btn" data-movie-id="${movie.id}">เพิ่มเติม</button>
+                        </div>
+                    `;
+                    resultsGrid.appendChild(card);
+                });
+                
+                // Re-initialize detail button click handlers for dynamically created cards
+                const detailBtns = resultsGrid.querySelectorAll('.detail-btn');
+                detailBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const movieId = btn.getAttribute('data-movie-id');
+                        if (movieId) {
+                            window.location.href = `movie-details.html?id=${movieId}`; 
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

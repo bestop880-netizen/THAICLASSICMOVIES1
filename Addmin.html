@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกี่ยวกับเรา & จัดการระบบ | THAI CLASSIC MOVIES</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@200;300;400;500;600&family=Kodchasan:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* สไตล์หน้าเกี่ยวกับเรา & Admin */
+        :root { --disney-blue: #1a1d29; --disney-dark: #090b13; --accent-blue: #00d2ff; --imdb-yellow: #F5C518; --card-bg: rgba(26, 29, 41, 0.9); }
+        body, input, button, .nav-item, .footer-links, .section-label, .hero-content-text p { font-family: 'Mitr', sans-serif !important; font-weight: 300 !important; }
+        body { background-color: var(--disney-blue); background-image: radial-gradient(circle at top, #2b3044 0%, #1a1d29 100%); color: #f9f9f9; margin: 0; overflow-x: hidden; }
+        
+        /* Hero Section */
+        .hero-collage { position: relative; width: 100%; height: 450px; background-color: var(--disney-dark); overflow: hidden; display: flex; align-items: center; }
+        .collage-bg { position: absolute; right: -5%; top: 0; width: 75%; height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; transform: rotate(-5deg) scale(1.1); opacity: 0.2; z-index: 1; }
+        .collage-item { width: 100%; height: 100%; background-size: cover; background-position: center; border-radius: 12px; animation: float 10s infinite ease-in-out; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        .hero-collage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--disney-blue) 40%, transparent 100%); z-index: 2; }
+        .hero-text { position: relative; z-index: 10; margin-left: 80px; animation: fadeInUp 1s ease-out; }
+        .hero-text h1 { font-family: 'Kodchasan', sans-serif !important; font-size: 60px; font-weight: 700 !important; margin: 0; background: linear-gradient(to bottom, #fff 20%, var(--imdb-yellow) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Main Content */
+        .about-main-content { max-width: 1200px; margin: -50px auto 100px; padding: 0 20px; position: relative; z-index: 20; }
+        .mission-box { background: var(--card-bg); padding: 40px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.05); backdrop-filter: blur(20px); margin-bottom: 60px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .section-title { font-size: 28px; font-weight: 500; color: var(--imdb-yellow); margin-bottom: 20px; display: flex; align-items: center; gap: 15px; }
+        .section-title::before { content: ''; width: 5px; height: 25px; background: var(--imdb-yellow); border-radius: 10px; }
+        
+        .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+        .team-member-card { background: var(--card-bg); padding: 40px 20px; border-radius: 25px; text-align: center; border: 1px solid rgba(255,255,255,0.05); backdrop-filter: blur(20px); transition: 0.5s; }
+        .team-member-card:hover { transform: translateY(-15px); border-color: var(--accent-blue); box-shadow: 0 30px 60px rgba(0, 210, 255, 0.15); }
+        .member-photo-wrapper { position: relative; width: 160px; height: 160px; margin: 0 auto 25px; }
+        .member-photo { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid transparent; background: linear-gradient(var(--disney-dark), var(--disney-dark)) padding-box, linear-gradient(135deg, var(--accent-blue), var(--imdb-yellow)) border-box; transition: 0.5s; }
+        .team-member-card:hover .member-photo { transform: scale(1.05) rotate(5deg); box-shadow: 0 0 30px var(--accent-blue); }
+        .member-name { font-family: 'Kodchasan' !important; font-size: 20px; margin-bottom: 5px; color: #fff; }
+        .member-role { color: var(--accent-blue); font-size: 14px; font-weight: 500 !important; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; }
+        .member-desc { font-size: 14px; color: #888; line-height: 1.6; }
+
+        /* 🔒 Admin Management Section */
+        .admin-section { 
+            display: none; 
+            margin-bottom: 60px; 
+            padding: 30px; 
+            background: rgba(255, 255, 255, 0.05); 
+            border-radius: 20px; 
+            border: 1px solid rgba(255,215,0,0.3); 
+        }
+        .member-table-container { overflow-x: auto; margin-top: 20px; }
+        .member-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        .member-table th { text-align: left; padding: 15px; color: var(--imdb-yellow); border-bottom: 2px solid rgba(255,255,255,0.1); font-weight: 500; }
+        .member-table td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #ddd; font-size: 14px; vertical-align: middle; }
+        .member-table tr { transition: 0.2s; }
+        .member-table tr:hover { background: rgba(255,255,255,0.05); }
+        
+        .banned-row { background: rgba(231, 76, 60, 0.15) !important; }
+        .banned-row td { color: #e74c3c !important; }
+
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+        .status-active { background: rgba(46, 204, 113, 0.2); color: #2ecc71; }
+        .status-banned { background: rgba(231, 76, 60, 0.2); color: #e74c3c; }
+
+        /* ปุ่มระงับบัญชี */
+        .btn-toggle-ban { 
+            background: transparent; border: 1px solid #e74c3c; 
+            color: #e74c3c; padding: 6px 15px; border-radius: 50px; 
+            cursor: pointer; transition: 0.3s; font-size: 12px; font-weight: bold;
+        }
+        .btn-toggle-ban:hover { background: #e74c3c; color: white; transform: scale(1.05); }
+        
+        /* ปุ่มปลดแบน */
+        .btn-toggle-ban.is-banned-btn { 
+            border-color: #2ecc71; color: #2ecc71;
+        }
+        .btn-toggle-ban.is-banned-btn:hover { background: #2ecc71; color: black; transform: scale(1.05); }
+
+        /* Header & User Panel */
+        .main-header { display: flex; justify-content: space-between; align-items: center; padding: 0 4%; height: 80px; position: fixed; top: 0; width: 100%; z-index: 9999; background: rgba(9, 11, 19, 0.85); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.1); box-sizing: border-box; }
+        .user-area { margin-left: auto; }
+        .user-panel { display: flex; align-items: center; gap: 15px; background: rgba(255, 255, 255, 0.05); padding: 5px 5px 5px 20px; border-radius: 100px; border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); }
+        .user-name-label { color: var(--imdb-yellow); font-size: 14px; cursor: pointer; font-weight: 500 !important; }
+        .fav-link-icon { background: linear-gradient(135deg, #ff4b2b, #ff416c); color: white !important; padding: 6px 15px; border-radius: 50px; font-size: 12px; text-decoration: none; }
+        .logout-link { color: rgba(255, 255, 255, 0.3); font-size: 11px; cursor: pointer; padding-right: 15px; }
+
+        /* Footer */
+        .footer-premium { background-color: var(--disney-dark); padding: 80px 40px 30px; border-top: 1px solid rgba(255,255,255,0.05); }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; }
+        .footer-col h4 { color: var(--accent-blue); font-size: 18px; margin-bottom: 25px; font-weight: 500 !important; text-transform: uppercase; }
+        .footer-links { list-style: none; padding: 0; margin: 0; }
+        .footer-links a { color: #888; font-size: 15px; transition: 0.3s; display: flex; align-items: center; gap: 10px; margin-bottom: 15px; text-decoration: none; }
+        .footer-links a:hover { color: #fff; transform: translateX(8px); }
+        .member-stats-footer { background: rgba(255,255,255,0.03); padding: 25px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); }
+        .copyright-bar { text-align: center; padding-top: 50px; margin-top: 50px; border-top: 1px solid rgba(255,255,255,0.05); color: #444; font-size: 13px; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 900px) { .team-grid { grid-template-columns: 1fr; } .hero-text { margin-left: 20px; } }
+    </style>
+</head>
+<body onclick="initAudio()">
+
+    <audio id="snd-hover" src="sounds/click.mp3"></audio>
+    <audio id="snd-click" src="sounds/click.mp3"></audio>
+
+    <header class="main-header">
+        <div class="logo" onclick="window.location.href='index.html'" style="cursor:pointer">THAI CLASSIC</div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-item">หน้าหลัก</a>
+            <a href="movies-2540-2549.html" class="nav-item">ยุคทอง</a>
+            <a href="movies-2550-2559.html" class="nav-item">ยุคเปลี่ยนผ่าน</a>
+            <a href="movies-2560-2568.html" class="nav-item">ยุคร่วมสมัย</a>
+            <a href="Addmin.html" class="nav-item active">เกี่ยวกับเรา</a>
+        </nav>
+        <div class="user-area" id="user-header-area"></div>
+    </header>
+
+    <div class="hero-collage">
+        <div class="collage-bg">
+            <div class="collage-item" style="background-image: url('img/1.jpg');"></div>
+            <div class="collage-item" style="background-image: url('img/61.jpg');"></div>
+            <div class="collage-item" style="background-image: url('img/132.jpg');"></div>
+            <div class="collage-item" style="background-image: url('img/279.jpg');"></div>
+        </div>
+        <div class="hero-text">
+            <div class="hero-subtitle">Production Team</div>
+            <h1>คณะผู้จัดทำ</h1>
+        </div>
+    </div>
+
+    <main class="about-main-content">
+        <div id="admin-dashboard" class="admin-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="section-title" style="margin:0; color: #ff4b2b;">🔐 ระบบจัดการสมาชิก (ADMIN ONLY)</h2>
+                <div style="text-align:right;">
+                    <div style="font-size:14px; font-weight:bold; color:white;">ยินดีต้อนรับ ผู้ดูแลระบบ</div>
+                    <div style="font-size:12px; color:#aaa;">จัดการรายชื่อและสถานะสมาชิก</div>
+                </div>
+            </div>
+            
+            <div class="member-table-container">
+                <table class="member-table">
+                    <thead>
+                        <tr>
+                            <th>รหัสสมาชิก (ID)</th>
+                            <th>ชื่อเล่น</th>
+                            <th>เหรียญสะสม</th>
+                            <th>สถานะบัญชี</th>
+                            <th style="text-align:center;">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="member-table-body">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mission-box">
+            <h2 class="section-title">💡 แนวคิดและพันธกิจ</h2>
+            <p style="font-size: 18px; line-height: 1.8; color: #D0D0D0; font-weight: 200;">
+                เว็บไซต์ <b>THAI CLASSIC MOVIES</b> ถูกสร้างขึ้นเพื่อเป็นคลังข้อมูลดิจิทัลสำหรับรวบรวมและอนุรักษ์คุณค่าของภาพยนตร์ไทยในแต่ละยุคสมัย 
+                เรามุ่งเน้นการสร้างสังคมแห่งการแบ่งปันผ่านระบบบทวิจารณ์และรายการโปรด เพื่อให้คนรุ่นใหม่ได้สัมผัสอรรถรสของหนังไทยระดับตำนานอย่างสมบูรณ์ที่สุด
+            </p>
+        </div>
+
+        <h2 class="section-title">👥 ทีมงานเบื้องหลัง</h2>
+        <div class="team-grid">
+            <div class="team-member-card">
+                <div class="member-photo-wrapper">
+                    <a href="https://www.facebook.com/share/1AmLM7Qj3F/" target="_blank">
+                        <img src="img/admin_a.jpg" alt="ธีระพงษ์" class="member-photo" onerror="this.src='https://via.placeholder.com/160/222/F5C518?text=ADMIN+A'">
+                    </a>
+                </div>
+                <h4 class="member-name">นาย ธีระพงษ์ จันทะคาต</h4>
+                <p class="member-role">Developer & UX/UI Designer</p>
+                <p class="member-desc">ผู้ดูแลโครงสร้างระบบเว็บไซต์ การคำนวณเรตติ้ง และออกแบบอินเทอร์เฟซทั้งหมด</p>
+            </div>
+            
+            <div class="team-member-card">
+                <div class="member-photo-wrapper">
+                    <a href="https://www.facebook.com/share/1JWM8zqyA2/" target="_blank">
+                        <img src="img/admin_b.jpg" alt="ปุญญพัฒน์" class="member-photo" onerror="this.src='https://via.placeholder.com/160/222/F5C518?text=ADMIN+B'">
+                    </a>
+                </div>
+                <h4 class="member-name">นาย ปุญญพัฒน์ บุญวิเศษ</h4>
+                <p class="member-role">Database & Content Curator</p>
+                <p class="member-desc">รวบรวมข้อมูลหนังไทยทั้ง 300 เรื่อง ตรวจสอบความถูกต้องของเนื้อหาและเรื่องย่อ</p>
+            </div>
+            
+            <div class="team-member-card">
+                <div class="member-photo-wrapper">
+                    <a href="https://www.instagram.com/ouoceci_?igsh=MTZjb2dpNzB5MWpjZw==" target="_blank">
+                        <img src="img/admin_c.jpg" alt="วันวิสา" class="member-photo" onerror="this.src='https://via.placeholder.com/160/222/F5C518?text=ADMIN+C'">
+                    </a>
+                </div>
+                <h4 class="member-name">นางสาว วันวิสา อุดมพันธ์</h4>
+                <p class="member-role">Project Manager & QA</p>
+                <p class="member-desc">ควบคุมระยะเวลาการผลิต ตรวจสอบความเรียบร้อยของระบบมินิเกมและเหรียญรางวัล</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer-premium">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>ยุคสมัยภาพยนตร์</h4>
+                <ul class="footer-links">
+                    <li><a href="movies-2540-2549.html">🎞️ ยุคทอง (2540-2549)</a></li>
+                    <li><a href="movies-2550-2559.html">📽️ ยุคเปลี่ยนผ่าน (2550-2559)</a></li>
+                    <li><a href="movies-2560-2568.html">🎬 ยุคร่วมสมัย (2560-ปัจจุบัน)</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>บริการสมาชิก</h4>
+                <ul class="footer-links">
+                    <li><a href="member-profile.html">👤 ข้อมูลส่วนตัว</a></li>
+                    <li><a href="favorites.html">❤️ รายการโปรดของคุณ</a></li>
+                    <li><a href="Addmin.html">📄 ติดต่อทีมงาน</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>เกี่ยวกับเรา</h4>
+                <div class="member-stats-footer">
+                    <p style="font-size: 13px; color: #888; margin-bottom: 15px;">คลังภาพยนตร์ไทย รวบรวมข้อมูลเพื่อการศึกษาและอนุรักษ์สื่อบันเทิงไทยให้อยู่คู่สังคมสืบไป</p>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <span style="font-size: 30px; color: var(--accent-blue);">👤</span>
+                        <div>
+                            <div style="font-size: 11px; color: #555; font-weight: bold; text-transform: uppercase;">สมาชิกทั้งหมด</div>
+                            <div style="font-size: 24px; color: var(--imdb-yellow); font-weight: 600;" id="member-count">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="copyright-bar">&copy; 2026 THAI CLASSIC MOVIES. | Cinematic Archive Platform</div>
+    </footer>
+
+    <script src="user-database.js"></script>
+    <script src="scripts.js"></script>
+    <script>
+        function playHover() { const snd = document.getElementById('snd-hover'); if(snd) { snd.currentTime = 0; snd.volume = 0.2; snd.play().catch(e=>{}); } }
+        function playClick() { const snd = document.getElementById('snd-click'); if(snd) { snd.currentTime = 0; snd.play().catch(e=>{}); } }
+        function initAudio() { console.log("Audio Ready"); }
+
+        // ✅ ฟังก์ชันเช็คสิทธิ์แอดมิน
+        function initUserSystem() {
+            const userStr = localStorage.getItem('activeUser');
+            const user = userStr ? JSON.parse(userStr) : null;
+            const headerArea = document.getElementById('user-header-area');
+            const adminDashboard = document.getElementById('admin-dashboard');
+
+            if (user) {
+                const adminList = ['แอดมินa', 'แอดมินb', 'แอดมินc'];
+                const isRealAdmin = user.isAdmin === true || 
+                                    user.role === 'Administrator' || 
+                                    adminList.includes(user.username) || 
+                                    adminList.includes(user.name);
+
+                if (isRealAdmin) {
+                    if(adminDashboard) {
+                        adminDashboard.style.display = 'block'; 
+                        renderAdminTable(); 
+                    }
+                } else {
+                    if(adminDashboard) adminDashboard.style.display = 'none'; 
+                }
+
+                headerArea.innerHTML = `
+                    <div class="user-panel">
+                        <div class="user-name-label" onclick="window.location.href='member-profile.html'">👤 ${user.name}</div>
+                        <a href="favorites.html" class="fav-link-icon">❤️</a>
+                        <div class="logout-link" onclick="logoutUser()">Logout</div>
+                    </div>`;
+            } else {
+                if(adminDashboard) adminDashboard.style.display = 'none';
+                headerArea.innerHTML = `<a href="login.html" class="nav-item" style="color:var(--imdb-yellow); border:1px solid var(--imdb-yellow); padding:5px 15px; border-radius:20px;">เข้าสู่ระบบ</a>`;
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('activeUser');
+            window.location.href = 'index.html';
+        }
+
+        // ✅ ฟังก์ชันเรนเดอร์ตาราง (กรองให้เหลือแต่สมาชิกจริงที่มีข้อมูลครบ)
+        function renderAdminTable() {
+            const allMembers = JSON.parse(localStorage.getItem('all_members_list')) || [];
+            const tbody = document.getElementById('member-table-body');
+            
+            if(!tbody) return;
+            tbody.innerHTML = '';
+
+            // กรอง: 
+            // 1. ตัด Admin ออก 
+            // 2. ตัดคนที่ไม่มี username (undefined)
+            // 3. ตัดคนที่ไม่ใช่ Object
+            const realMembers = allMembers.filter(m => {
+                if (!m || typeof m !== 'object' || !m.username) return false; // ข้อมูลขยะ
+                const isAdminName = ['แอดมินa', 'แอดมินb', 'แอดมินc'].includes(m.username);
+                return m.role !== 'Administrator' && m.isAdmin !== true && !isAdminName;
+            });
+
+            if (realMembers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:30px; color:#aaa;">ยังไม่มีสมาชิกในระบบ</td></tr>`;
+                return;
+            }
+
+            realMembers.forEach((m) => {
+                const cleanKey = m.username ? m.username.toLowerCase() : '';
+                const coins = localStorage.getItem(`coins_${cleanKey}`) || m.coins || "0";
+                const isBanned = m.isBanned === true;
+                
+                const statusBadge = isBanned 
+                    ? `<span class="status-badge status-banned">⛔ ถูกระงับ</span>` 
+                    : `<span class="status-badge status-active">✅ ปกติ</span>`;
+                
+                const toggleBtnText = isBanned ? '🔓 ปลดล็อค' : '⛔ ระงับบัญชี';
+                const btnClass = isBanned ? 'btn-toggle-ban is-banned-btn' : 'btn-toggle-ban';
+                const rowClass = isBanned ? 'banned-row' : '';
+
+                const row = `
+                    <tr class="${rowClass}">
+                        <td style="font-family: monospace; font-size: 14px; color: var(--accent-blue);">${m.username}</td>
+                        <td style="color:#ccc;">${m.name}</td>
+                        <td style="color:var(--imdb-yellow)">🪙 ${Number(coins).toLocaleString()}</td>
+                        <td>${statusBadge}</td>
+                        <td style="text-align:center;">
+                            <button class="${btnClass}" onclick="toggleBanUser('${m.username}')">
+                                ${toggleBtnText}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // ✅ ฟังก์ชันระงับ/ปลดระงับบัญชี
+        function toggleBanUser(targetUsername) {
+            let allMembers = JSON.parse(localStorage.getItem('all_members_list')) || [];
+            
+            const targetIndex = allMembers.findIndex(m => m.username === targetUsername);
+            
+            if (targetIndex !== -1) {
+                allMembers[targetIndex].isBanned = !allMembers[targetIndex].isBanned;
+                localStorage.setItem('all_members_list', JSON.stringify(allMembers));
+                playClick();
+                renderAdminTable();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initUserSystem();
+            const members = JSON.parse(localStorage.getItem('all_members_list') || "[]");
+            if (document.getElementById('member-count')) document.getElementById('member-count').textContent = members.length;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ | THAI CLASSIC MOVIES</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@200;300;400;500;600&family=Kodchasan:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --disney-blue: #1a1d29;
+            --disney-dark: #090b13;
+            --accent-red: #c0392b;
+            --imdb-yellow: #F5C518;
+            --nav-text: #f9f9f9;
+        }
+
+        body {
+            background-color: var(--disney-dark); 
+            background-image: radial-gradient(circle at center, #1a1d29 0%, #090b13 100%);
+            color: #f9f9f9;
+            margin: 0;
+            font-family: 'Mitr', sans-serif;
+            overflow-x: hidden; /* ป้องกันสกรอลแนวนอน */
+        }
+
+        /* --- 🏰 Header Styles (เพิ่มใหม่) --- */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            height: 75px;
+            background-color: rgba(9, 11, 19, 0.95);
+            position: fixed; /* ตรึงไว้ด้านบน */
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            font-family: 'Kodchasan', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        .main-nav {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-item {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 400;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            width: 0%;
+            height: 2px;
+            bottom: -5px;
+            left: 50%;
+            background-color: var(--imdb-yellow);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav-item:hover::after { width: 100%; }
+
+        /* --- Login Styles --- */
+        .login-wrapper {
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            min-height: 100vh; 
+            padding: 20px;
+            padding-top: 80px; /* เว้นที่ให้ Header */
+            box-sizing: border-box;
+        }
+
+        .login-container {
+            width: 100%; max-width: 400px; padding: 50px 40px;
+            background-color: rgba(26, 29, 41, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .login-container h2 {
+            color: #fff; margin-bottom: 35px; font-size: 32px; font-weight: 500;
+        }
+
+        .input-group { margin-bottom: 25px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 10px; font-size: 14px; color: #888; }
+
+        .input-group input {
+            width: 100%; padding: 15px; background-color: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
+            color: white; font-size: 16px; box-sizing: border-box; transition: 0.3s;
+            font-family: 'Mitr', sans-serif;
+        }
+
+        .input-group input:focus {
+            border-color: var(--accent-red); outline: none; background-color: rgba(0,0,0,0.5);
+        }
+
+        .login-submit-btn {
+            width: 100%; background-color: var(--accent-red); color: white;
+            padding: 16px; border: none; border-radius: 12px;
+            cursor: pointer; font-weight: 500; font-size: 18px; transition: 0.3s;
+            margin-top: 15px;
+            font-family: 'Mitr', sans-serif;
+        }
+
+        .login-submit-btn:hover { background-color: #e74c3c; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(192, 57, 43, 0.3); }
+
+        .register-link { display: block; margin-top: 30px; color: #666; font-size: 14px; }
+        .register-link a { color: var(--accent-red); text-decoration: none; font-weight: 500; }
+
+        .error-message {
+            padding: 12px; border-radius: 10px; margin-bottom: 25px;
+            font-size: 14px; display: none; border: 1px solid transparent;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .main-nav { display: none; } /* ซ่อนเมนูบนมือถือเพื่อให้หน้า Login สะอาด */
+            .login-wrapper { padding-top: 20px; }
+        }
+    </style>
+</head>
+<body>
+    
+    <header class="main-header">
+        <div class="logo" onclick="window.location.href='index.html'">THAI CLASSIC</div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-item">หน้าหลัก</a>
+            <a href="movies-2540-2549.html" class="nav-item">ยุคทอง</a>
+            <a href="movies-2550-2559.html" class="nav-item">ยุคเปลี่ยนผ่าน</a>
+            <a href="movies-2560-2568.html" class="nav-item">ยุคร่วมสมัย</a>
+            <a href="Addmin.html" class="nav-item">เกี่ยวกับเรา</a>
+        </nav>
+    </header>
+
+    <div class="login-wrapper">
+        <div class="login-container">
+            <h2>เข้าสู่ระบบ</h2>
+            <div id="error-message" class="error-message"></div>
+            
+            <form id="login-form">
+                <div class="input-group">
+                    <label>รหัสสมาชิก (ID)</label>
+                    <input type="text" id="username" required placeholder="เช่น 000001 หรือ Admin ID">
+                </div>
+                <div class="input-group">
+                    <label>รหัสผ่าน (Password)</label>
+                    <input type="password" id="password" required placeholder="กรอกรหัสผ่าน">
+                </div>
+                <button type="submit" class="login-submit-btn">Login</button>
+            </form>
+            
+            <div class="register-link">
+                ยังไม่มีบัญชี? <a href="register.html">ลงทะเบียนรับ ID ที่นี่</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="user-database.js"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', function(event) {
+            event.preventDefault(); 
+
+            const inputUser = document.getElementById('username').value.trim();
+            const inputPass = document.getElementById('password').value.trim();
+            const errorDiv = document.getElementById('error-message');
+
+            // 🛡️ --- [1. ตรวจสอบ ADMIN] ---
+            const admins = ['แอดมินa', 'แอดมินb', 'แอดมินc'];
+            const adminPass = '174529';
+            
+            let loginSuccess = false;
+            let userData = {};
+
+            if (admins.includes(inputUser) && inputPass === adminPass) {
+                loginSuccess = true;
+                const cleanKey = inputUser.toLowerCase().trim();
+                
+                userData = {
+                    name: inputUser,
+                    username: inputUser,
+                    role: 'Administrator',
+                    isAdmin: true,
+                    isBanned: false
+                };
+
+                // อัปเดตสิทธิ์แอดมิน
+                localStorage.setItem(`role_${cleanKey}`, 'Administrator');
+                localStorage.setItem(`coins_${cleanKey}`, '999999');
+            } 
+            
+            // 🛡️ --- [2. ตรวจสอบสมาชิกทั่วไป] ---
+            else {
+                // ดึงรายชื่อสมาชิกทั้งหมด
+                const allMembers = JSON.parse(localStorage.getItem('all_members_list')) || [];
+                
+                // ค้นหาคนที่ ID (username) และ Password ตรงกัน
+                const foundUser = allMembers.find(m => m.username === inputUser && m.password === inputPass);
+
+                if (foundUser) {
+                    // ⛔ เช็คสถานะการระงับบัญชี (Ban Check)
+                    if (foundUser.isBanned === true) {
+                        showError('⛔ บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อแอดมิน');
+                        return; // 🛑 หยุดการทำงานทันที
+                    }
+
+                    loginSuccess = true;
+                    userData = foundUser;
+                } else {
+                    // (Support ระบบเก่า - ถ้ามี)
+                    const savedPassword = localStorage.getItem('reg_user_' + inputUser.toLowerCase());
+                    if (savedPassword && savedPassword === inputPass) {
+                        loginSuccess = true;
+                        userData = {
+                            name: inputUser,
+                            username: inputUser,
+                            role: 'สมาชิกทั่วไป',
+                            isAdmin: false,
+                            isBanned: false
+                        };
+                    }
+                }
+            }
+
+            // --- [3. ประมวลผลผลลัพธ์] ---
+            if (loginSuccess) {
+                showSuccess(`✅ ยินดีต้อนรับคุณ ${userData.name}! กำลังเข้าสู่ระบบ...`);
+                
+                // บันทึก Session ผู้ใช้
+                localStorage.setItem('activeUser', JSON.stringify(userData));
+                
+                setTimeout(() => {
+                    window.location.href = 'index.html'; 
+                }, 1500); 
+            } else {
+                showError('❌ รหัสสมาชิก (ID) หรือรหัสผ่านไม่ถูกต้อง');
+            }
+        });
+
+        // ฟังก์ชันแสดง Error สีแดง
+        function showError(msg) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.style.display = 'block';
+            errorDiv.style.backgroundColor = 'rgba(231, 76, 60, 0.1)';
+            errorDiv.style.color = '#ff4d4d';
+            errorDiv.style.borderColor = 'rgba(231, 76, 60, 0.3)';
+            errorDiv.textContent = msg;
+        }
+
+        // ฟังก์ชันแสดง Success สีเขียว
+        function showSuccess(msg) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.style.display = 'block';
+            errorDiv.style.backgroundColor = 'rgba(46, 204, 113, 0.1)';
+            errorDiv.style.color = '#2ecc71';
+            errorDiv.style.borderColor = 'rgba(46, 204, 113, 0.3)';
+            errorDiv.textContent = msg;
+        }
+    </script>
+</body>
+</html>

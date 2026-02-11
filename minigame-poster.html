@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧩 Poster Puzzle Pro | THAI CLASSIC MOVIES</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #f1c40f; --danger: #e74c3c; --success: #2ecc71; --glass: rgba(255, 255, 255, 0.05); }
+        body { background: radial-gradient(circle at center, #1a1a1a 0%, #050505 100%); color: #fff; font-family: 'Sarabun', sans-serif; margin: 0; overflow-x: hidden; }
+        
+        .game-wrapper { max-width: 500px; margin: 40px auto; padding: 30px; background: var(--glass); backdrop-filter: blur(20px); border-radius: 40px; border: 1px solid rgba(255,255,255,0.1); text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.6); position: relative; }
+        .game-header h2 { font-family: 'Orbitron', sans-serif; background: linear-gradient(to bottom, #fff, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; font-size: 26px; }
+        
+        .poster-main-frame { width: 300px; height: 420px; margin: 25px auto; position: relative; border: 5px solid #222; border-radius: 15px; overflow: hidden; background-color: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+        #actual-poster { width: 100%; height: 100%; object-fit: cover; filter: blur(8px); transition: 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        .tiles-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4px; z-index: 5; }
+        .tile { background: #2c3e50; border: 1px solid rgba(255,255,255,0.1); transition: all 0.5s ease; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: 'Orbitron'; color: rgba(255,255,255,0.3); font-size: 24px; }
+        .tile:hover { background: #34495e; color: var(--primary); }
+        .tile.open { opacity: 0; pointer-events: none; transform: scale(0.2); }
+        
+        .choices-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 20px; }
+        .btn-choice { padding: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 12px; cursor: pointer; font-size: 16px; font-weight: 600; transition: 0.3s; text-decoration: none; display: block; }
+        .btn-choice:hover:not(:disabled) { background: #333; border-color: var(--primary); transform: translateY(-2px); }
+        
+        .stat-bar { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 14px; color: var(--primary); font-family: 'Orbitron'; background: rgba(0,0,0,0.2); padding: 10px 15px; border-radius: 20px; }
+        .reward-info { font-size: 14px; color: #2ecc71; margin-top: 8px; font-weight: bold; padding: 5px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        
+        .ans-correct { background: var(--success) !important; color: #000 !important; border: none; box-shadow: 0 0 20px var(--success); }
+        .ans-wrong { background: var(--danger) !important; color: #fff !important; border: none; }
+
+        /* 🛡️ ปุ่ม Reset สำหรับ Admin เท่านั้น */
+        #dev-reset { 
+            position: fixed; bottom: 10px; right: 10px; 
+            opacity: 0.3; font-size: 12px; cursor: pointer; color: var(--primary); 
+            background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 5px;
+            display: none; /* ซ่อนไว้ก่อน */
+        }
+        #dev-reset:hover { opacity: 1; }
+        
+        /* 💎 User Panel */
+        .user-panel { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 50px; }
+        .user-name-label { color: #FFD700; font-weight: bold; font-size: 14px; cursor: pointer; }
+        .logout-link { color: #aaa; font-size: 11px; cursor: pointer; margin-left: 5px; }
+
+        /* 🔥 Custom Modal */
+        .modal-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center; 
+            z-index: 9999; opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-box { 
+            background: rgba(30, 30, 30, 0.9); border: 2px solid var(--primary);
+            padding: 30px; border-radius: 20px; text-align: center;
+            max-width: 350px; width: 90%; transform: scale(0.8); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 30px rgba(241, 196, 15, 0.3);
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+        .modal-icon { font-size: 60px; margin-bottom: 15px; display: block; animation: bounce 1s infinite; }
+        .modal-title { font-size: 24px; font-weight: bold; margin-bottom: 10px; color: var(--primary); font-family: 'Orbitron'; }
+        .modal-desc { font-size: 16px; color: #ccc; margin-bottom: 20px; line-height: 1.5; }
+        .modal-btn { 
+            background: linear-gradient(135deg, var(--primary), #d35400); 
+            color: #000; border: none; padding: 10px 25px; 
+            border-radius: 50px; font-weight: bold; cursor: pointer; 
+            font-size: 16px; transition: 0.2s; 
+        }
+        .modal-btn:hover { transform: scale(1.05); filter: brightness(1.2); }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    </style>
+</head>
+<body onclick="initAudio()">
+
+    <audio id="snd-hover" src="sounds/click.mp3"></audio>
+    <audio id="snd-click" src="sounds/click.mp3"></audio>
+    <audio id="snd-heart" src="sounds/heart.wav"></audio>
+
+    <header class="main-header">
+        <div class="logo nav-item" onclick="window.location.href='index.html'" style="cursor:pointer">THAI CLASSIC MOVIES</div>
+        <div class="user-area" id="user-header-area"></div>
+    </header>
+
+    <div class="game-wrapper" id="puzzle-box">
+        <div class="game-header">
+            <h2>POSTER PUZZLE</h2>
+            <div id="reward-hint" class="reward-info">รางวัลชนะ: 3 คอยน์</div>
+        </div>
+
+        <div class="stat-bar">
+            <span id="play-count">QUOTA: 0/3</span>
+            <span id="user-coins">0 🪙</span>
+        </div>
+
+        <div id="active-game">
+            <div class="poster-main-frame">
+                <img id="actual-poster" src="" alt="Poster">
+                <div class="tiles-container" id="tiles-grid"></div>
+            </div>
+            <p id="hint-msg" style="color: var(--primary); font-weight: bold; margin: 10px 0;">เลือกเปิดได้อีก 3 ป้าย</p>
+            <div class="choices-grid" id="choices-box"></div>
+        </div>
+
+        <div id="game-over" style="display: none; padding: 40px 0;">
+            <div style="font-size: 60px; margin-bottom: 15px;">🏆</div>
+            <h3 style="color: var(--primary); font-family: 'Orbitron';">MISSION END</h3>
+            <p>คุณใช้สิทธิ์ครบ 3 ครั้งแล้วสำหรับวันนี้</p>
+            <a href="index.html" class="btn-choice nav-item" style="width: 200px; margin: 20px auto; background: var(--primary); color: #000; font-weight: bold; text-align: center; text-decoration: none; line-height: 40px;" onmouseover="playHover()" onclick="playClick()">
+                กลับหน้าหลัก
+            </a>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="custom-modal">
+        <div class="modal-box">
+            <span class="modal-icon" id="m-icon">🎉</span>
+            <div class="modal-title" id="m-title">ยินดีด้วย!</div>
+            <div class="modal-desc" id="m-desc">คุณได้รับรางวัลแล้ว</div>
+            <button class="modal-btn" onclick="closeModal()">ตกลง</button>
+        </div>
+    </div>
+
+    <div id="dev-reset" onclick="devReset()">[ADMIN RESET]</div>
+
+    <script src="user-database.js"></script>
+    <script src="scripts.js"></script>
+    <script>
+        function playHover() { const snd = document.getElementById('snd-hover'); if(snd) { snd.currentTime = 0; snd.volume = 0.2; snd.play().catch(e => {}); }}
+        function playClick() { const snd = document.getElementById('snd-click'); if(snd) { snd.currentTime = 0; snd.play().catch(e => {}); }}
+        function playWin() { const snd = document.getElementById('snd-heart'); if(snd) { snd.currentTime = 0; snd.play().catch(e => {}); }}
+        function initAudio() { console.log("Audio Ready"); }
+
+        const movieDatabase = [
+            { title: 'ฉลาดเกมส์โกง', img: 'img/201.jpg' }, { title: 'พี่มาก..พระโขนง', img: 'img/161.jpg' },
+            { title: 'สัปเหร่อ', img: 'img/267.jpg' }, { title: 'ธี่หยด', img: 'img/268.jpg' },
+            { title: 'หลานม่า', img: 'img/279.jpg' }, { title: 'แฟนฉัน', img: 'img/61.jpg' },
+            { title: 'นางนาก', img: 'img/21.jpg' }, { title: 'ชัตเตอร์ กดติดวิญญาณ', img: 'img/71.jpg' },
+            { title: 'แสงกระสือ', img: 'img/222.jpg' }, { title: 'ร่างทรง', img: 'img/243.jpg' },
+            { title: 'ไทบ้าน เดอะซีรีส์', img: 'img/202.jpg' }, { title: 'องค์บาก', img: 'img/62.jpg' },
+            { title: 'ลองของ', img: 'img/118.jpg' }, { title: 'กวน มึน โฮ', img: 'img/131.jpg' },
+            { title: 'ลัดดาแลนด์', img: 'img/141.jpg' }, { title: '4 KINGS', img: 'img/244.jpg' },
+            { title: 'หอแต๋วแตก', img: 'img/248.jpg' }, { title: 'สิ่งเล็กๆ ที่เรียกว่ารัก', img: 'img/132.jpg' },
+            { title: 'ต้มยำกุ้ง', img: 'img/81.jpg' }, { title: 'วิมานหนาม', img: 'img/281.jpg' }
+        ];
+
+        let currentUser = null;
+        let currentMovie = null;
+        let openedCount = 0;
+        const openLimit = 3; 
+        let nextStageCallback = null;
+        let isAdmin = false;
+
+        function startPuzzleGame() {
+            const userStr = localStorage.getItem('activeUser');
+            if(!userStr) { 
+                showModal('🔒', 'แจ้งเตือน', 'กรุณาเข้าสู่ระบบก่อนเล่นเกม');
+                setTimeout(() => window.location.href = 'login.html', 2000);
+                return; 
+            }
+            const userObj = JSON.parse(userStr);
+            const rawName = userObj.username || userObj.name;
+            currentUser = rawName.toLowerCase().trim();
+            isAdmin = userObj.isAdmin === true; // เช็คสถานะแอดมิน
+
+            if(isAdmin) {
+                document.getElementById('dev-reset').style.display = 'block'; // โชว์ปุ่มรีเซ็ตให้แอดมิน
+            }
+
+            if(window.updateHeaderLoginStatus) window.updateHeaderLoginStatus();
+            checkQuotaUI();
+            setupNewStage();
+        }
+
+        function checkQuotaUI() {
+            const today = new Date().toDateString();
+            const dateKey = `puzDate_${currentUser}`;
+            const countKey = `puzCount_${currentUser}`;
+            const coinKey = `coins_${currentUser}`;
+
+            if(localStorage.getItem(dateKey) !== today) {
+                localStorage.setItem(countKey, "0");
+                localStorage.setItem(dateKey, today);
+            }
+
+            const count = parseInt(localStorage.getItem(countKey) || "0");
+            const coins = localStorage.getItem(coinKey) || "0";
+
+            document.getElementById('play-count').innerText = `QUOTA: ${count}/3`;
+            document.getElementById('user-coins').innerText = `${coins} 🪙`;
+
+            if(count >= 3) {
+                document.getElementById('active-game').style.display = 'none';
+                document.getElementById('game-over').style.display = 'block';
+            }
+        }
+
+        function updateRewardDisplay() {
+            let potentialReward = 0;
+            if(openedCount <= 1) potentialReward = 3;
+            else if(openedCount === 2) potentialReward = 2;
+            else potentialReward = 1;
+            
+            const rwText = document.getElementById('reward-hint');
+            rwText.innerText = `รางวัลชนะ: ${potentialReward} คอยน์`;
+            rwText.style.color = (openedCount >= 2) ? "#e67e22" : "#2ecc71";
+        }
+
+        function setupNewStage() {
+            openedCount = 0;
+            currentMovie = movieDatabase[Math.floor(Math.random() * movieDatabase.length)];
+            const posterImg = document.getElementById('actual-poster');
+            posterImg.src = currentMovie.img;
+            posterImg.style.filter = "blur(8px)"; 
+
+            const grid = document.getElementById('tiles-grid');
+            grid.innerHTML = '';
+            for(let i=1; i<=9; i++) {
+                const t = document.createElement('div');
+                t.className = 'tile';
+                t.innerText = i;
+                t.onclick = function() { handleTileClick(t); };
+                grid.appendChild(t);
+            }
+
+            document.getElementById('hint-msg').innerText = `เลือกเปิดได้อีก ${openLimit} ป้าย`;
+            updateRewardDisplay();
+            
+            const choicesBox = document.getElementById('choices-box');
+            choicesBox.innerHTML = '';
+            let picks = new Set([currentMovie.title]);
+            while(picks.size < 4) {
+                let randomItem = movieDatabase[Math.floor(Math.random() * movieDatabase.length)];
+                picks.add(randomItem.title);
+            }
+
+            Array.from(picks).sort(() => Math.random() - 0.5).forEach(title => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-choice';
+                btn.innerText = title;
+                btn.onclick = function() { checkFinalAnswer(title, btn); };
+                btn.onmouseover = playHover; 
+                choicesBox.appendChild(btn);
+            });
+        }
+
+        function handleTileClick(el) {
+            if(openedCount < openLimit) {
+                if(!el.classList.contains('open')) {
+                    el.classList.add('open');
+                    openedCount++;
+                    document.getElementById('hint-msg').innerText = `เลือกเปิดได้อีก ${openLimit - openedCount} ป้าย`;
+                    playClick(); 
+                    updateRewardDisplay();
+                }
+            } else {
+                showModal('⚠️', 'ครบโควตาแล้ว!', 'คุณเปิดป้ายครบ 3 ครั้งแล้ว<br>กรุณาทายชื่อหนังได้เลย');
+            }
+        }
+
+        function checkFinalAnswer(selectedTitle, btnElement) {
+            playClick(); 
+            const countKey = `puzCount_${currentUser}`;
+            const count = parseInt(localStorage.getItem(countKey) || "0");
+            const newCount = count + 1;
+            localStorage.setItem(countKey, newCount);
+
+            document.querySelectorAll('.tile').forEach(t => t.classList.add('open'));
+            document.getElementById('actual-poster').style.filter = "none";
+            document.querySelectorAll('.btn-choice').forEach(b => b.disabled = true);
+
+            let finalReward = 0;
+            if(openedCount <= 1) finalReward = 3;
+            else if(openedCount === 2) finalReward = 2;
+            else finalReward = 1;
+
+            const coinKey = `coins_${currentUser}`;
+            let userCoins = parseInt(localStorage.getItem(coinKey) || "0");
+
+            if(selectedTitle === currentMovie.title) {
+                btnElement.classList.add('ans-correct');
+                const totalCoins = userCoins + finalReward;
+                localStorage.setItem(coinKey, totalCoins);
+                playWin(); 
+                
+                showModal('🎉', 'ถูกต้องนะคร้าบ!', `คุณได้รับ <strong style="color:#FFD700">${finalReward} คอยน์</strong><br>ยอดรวมสะสม: ${totalCoins} 🪙`);
+            } else {
+                btnElement.classList.add('ans-wrong');
+                showModal('❌', 'เสียใจด้วย!', `คำตอบที่ถูกคือ: <br><strong style="color:#F5C518">${currentMovie.title}</strong>`);
+            }
+
+            nextStageCallback = () => {
+                checkQuotaUI();
+                if(newCount < 3) {
+                    setupNewStage();
+                    document.querySelectorAll('.btn-choice').forEach(b => b.disabled = false);
+                }
+            };
+        }
+
+        // --- Modal System ---
+        function showModal(icon, title, desc) {
+            document.getElementById('m-icon').innerText = icon;
+            document.getElementById('m-title').innerText = title;
+            document.getElementById('m-desc').innerHTML = desc;
+            document.getElementById('custom-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            playClick();
+            document.getElementById('custom-modal').classList.remove('active');
+            if (nextStageCallback) {
+                nextStageCallback();
+                nextStageCallback = null;
+            }
+        }
+
+        // 🛡️ Admin Reset Logic
+        function devReset() {
+            if(currentUser && isAdmin) {
+                localStorage.setItem(`puzCount_${currentUser}`, "0");
+                showModal('⚙️', 'Admin Reset', 'รีเซ็ตโควตาการเล่นเกมเรียบร้อยแล้ว');
+                nextStageCallback = () => location.reload();
+            } else {
+                alert('คุณไม่มีสิทธิ์ใช้งานฟังก์ชันนี้');
+            }
+        }
+
+        function initUserSystem() {
+            const user = (localStorage.getItem('activeUser')) ? JSON.parse(localStorage.getItem('activeUser')) : null;
+            const headerArea = document.getElementById('user-header-area');
+            if (user) {
+                const u = user.username || user.name;
+                const cleanKey = u.toLowerCase().trim();
+                const coins = localStorage.getItem(`coins_${cleanKey}`) || "0";
+                
+                headerArea.innerHTML = `
+                    <div class="user-panel">
+                        <div class="user-name-label" onclick="window.location.href='member-profile.html'">👤 ${user.name} (${coins} 🪙)</div>
+                        <a href="favorites.html" class="fav-link-icon">❤️</a>
+                        <span class="logout-link" onclick="localStorage.removeItem('activeUser'); window.location.href='login.html'">Logout</span>
+                    </div>`;
+            } else {
+                headerArea.innerHTML = `<a href="login.html" class="nav-item">เข้าสู่ระบบ</a>`;
+            }
+        }
+
+        window.onload = startPuzzleGame;
+    </script>
+</body>
+</html>

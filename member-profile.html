@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการโปรไฟล์ | THAI CLASSIC MOVIES</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@200;300;400;500;600&family=Kodchasan:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --disney-blue: #1a1d29;
+            --disney-dark: #090b13;
+            --accent-blue: #00d2ff;
+            --imdb-yellow: #F5C518;
+            --card-bg: rgba(26, 29, 41, 0.95);
+            --success-green: #2ecc71;
+        }
+
+        /* 🖋️ Typography */
+        body, input, button, textarea, label, strong, span {
+            font-family: 'Mitr', sans-serif !important;
+            font-weight: 300 !important;
+        }
+
+        body { 
+            background-color: var(--disney-blue); 
+            background-image: radial-gradient(circle at top, #2b3044 0%, #1a1d29 100%);
+            color: #f9f9f9; 
+            margin: 0; 
+            overflow-x: hidden; 
+        }
+
+        /* 💎 Improved User Panel (Header Right Side) */
+        .user-area { margin-left: auto; padding-right: 20px; animation: slideInRight 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        .user-panel { 
+            display: flex; align-items: center; gap: 10px; 
+            background: rgba(255, 255, 255, 0.1); padding: 5px 8px 5px 12px; 
+            border-radius: 100px; border: 1px solid rgba(255, 255, 255, 0.15); 
+            backdrop-filter: blur(20px); box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: 0.4s;
+        }
+        .user-panel:hover { transform: scale(1.05); border-color: var(--accent-blue); box-shadow: 0 0 20px rgba(0, 210, 255, 0.3); }
+
+        .user-avatar-mini { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--imdb-yellow); object-fit: cover; flex-shrink: 0; }
+        .user-info-text { display: flex; flex-direction: column; line-height: 1.2; overflow: hidden; }
+        .user-name-label { color: #fff; font-size: 13px; font-weight: 500 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+        .user-meta-small { display: flex; align-items: center; gap: 6px; font-size: 10px; }
+        .user-coin-badge { color: var(--imdb-yellow); font-weight: 600 !important; }
+        .user-role-badge-mini { color: var(--accent-blue); font-weight: 500 !important; }
+        .logout-link { color: rgba(255, 255, 255, 0.4); font-size: 10px; cursor: pointer; padding-left: 8px; border-left: 1px solid rgba(255,255,255,0.1); white-space: nowrap; transition: 0.3s; }
+        .logout-link:hover { color: #ff4b2b; transform: scale(1.1); }
+
+        /* 🎬 Profile Container with Pop-in Effect */
+        .profile-container { 
+            max-width: 900px; margin: 120px auto 60px; padding: 40px; 
+            background: var(--card-bg); border-radius: 30px; 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6); 
+            border: 1px solid rgba(255,255,255,0.05);
+            backdrop-filter: blur(25px);
+            animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        /* 📷 Avatar Pulse Effect */
+        .avatar-wrapper { position: relative; width: 130px; height: 130px; }
+        .profile-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--imdb-yellow); box-shadow: 0 0 25px rgba(245, 197, 24, 0.3); transition: 0.5s; z-index: 2; position: relative; }
+        .avatar-wrapper::before {
+            content: ''; position: absolute; inset: -5px; border-radius: 50%;
+            background: var(--imdb-yellow); opacity: 0.2;
+            animation: pulse 2s infinite; z-index: 1;
+        }
+        .cam-icon { position: absolute; bottom: 5px; right: 5px; background: var(--imdb-yellow); border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); transition: 0.3s; z-index: 10; }
+        .cam-icon:hover { transform: scale(1.2) rotate(15deg); }
+
+        .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+        .stat-card { background: rgba(255,255,255,0.02); padding: 25px; border-radius: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.05); transition: 0.4s; }
+        .stat-card:hover { border-color: var(--accent-blue); transform: translateY(-8px); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        .stat-card strong { display: block; font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+        .stat-card span { font-size: 32px; font-weight: 500 !important; color: #fff; }
+        .coin-text { color: var(--imdb-yellow) !important; text-shadow: 0 0 15px rgba(245, 197, 24, 0.5); }
+
+        .donate-card { background: rgba(255, 101, 0, 0.05); padding: 30px; border-radius: 25px; border: 1px solid #ff6500; margin-bottom: 30px; transition: 0.3s; }
+        .donate-card:focus-within { border-color: #fff; box-shadow: 0 0 20px rgba(255, 101, 0, 0.2); }
+        .donate-btn { background: #ff6500; color: #fff; border: none; width: 100%; padding: 18px; border-radius: 15px; font-weight: 500 !important; cursor: pointer; margin-top: 20px; font-size: 18px; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .donate-btn:hover { background: #ff751a; transform: scale(1.02); }
+        .donate-btn:active { transform: scale(0.95); }
+
+        /* 🛒 Shop Grid with Floating Effect */
+        .rank-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+        .rank-card { 
+            background: rgba(255,255,255,0.03); padding: 30px 20px; 
+            border-radius: 25px; border: 1px solid rgba(255,255,255,0.05); 
+            text-align: center; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+        .rank-card:hover { 
+            transform: translateY(-15px) scale(1.05); 
+            background: rgba(255,255,255,0.08); 
+            border-color: var(--imdb-yellow);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+        }
+        .buy-btn { background: transparent; color: var(--imdb-yellow); border: 1px solid var(--imdb-yellow); width: 100%; padding: 12px; border-radius: 12px; cursor: pointer; font-weight: 500 !important; transition: 0.3s; }
+        .buy-btn:hover { background: var(--imdb-yellow); color: #000; box-shadow: 0 0 20px rgba(245, 197, 24, 0.4); }
+
+        .rank-badge.rank-5 { background: linear-gradient(45deg, #f1c40f, #e67e22); color: #000; font-weight: 600 !important; animation: glow 1.5s infinite alternate; }
+
+        .edit-card { background: rgba(0,0,0,0.3); padding: 40px; border-radius: 25px; margin-top: 50px; border: 1px solid rgba(255,255,255,0.05); }
+        .input-group input { width: 100%; padding: 16px; background: #090b13; border: 1px solid #333; border-radius: 15px; color: #fff; box-sizing: border-box; font-size: 16px; transition: 0.3s; }
+        .input-group input:focus { border-color: var(--accent-blue); box-shadow: 0 0 15px rgba(0, 210, 255, 0.2); outline: none; }
+
+        /* Keyframes */
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 0.4; } 100% { transform: scale(1.3); opacity: 0; } }
+        @keyframes glow { from { box-shadow: 0 0 10px var(--imdb-yellow); } to { box-shadow: 0 0 25px var(--imdb-yellow); } }
+
+        /* Modal */
+        #photo-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 10000; justify-content: center; align-items: center; backdrop-filter: blur(15px); }
+        .modal-box { background: #1a1d29; padding: 40px; border-radius: 30px; width: 420px; border: 2px solid var(--imdb-yellow); text-align: center; animation: popIn 0.4s ease-out; }
+    </style>
+</head>
+<body onclick="initAudio()">
+
+    <audio id="snd-click" src="sounds/click.mp3"></audio>
+    <audio id="snd-success" src="sounds/success.mp3"></audio>
+
+    <header class="main-header" style="position: fixed; top: 0; width: 100%; z-index: 9999;">
+        <div class="logo" onclick="window.location.href='index.html'" style="cursor:pointer">THAI CLASSIC</div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-item">หน้าหลัก</a>
+            <a href="movies-2540-2549.html" class="nav-item">ยุคทอง</a>
+            <a href="movies-2550-2559.html" class="nav-item">ยุคเปลี่ยนผ่าน</a>
+            <a href="movies-2560-2568.html" class="nav-item">ยุคร่วมสมัย</a>
+            <a href="Addmin.html" class="nav-item">เกี่ยวกับเรา</a>
+        </nav>
+        <div class="user-area" id="user-header-area"></div>
+    </header>
+
+    <div class="profile-container">
+        <div class="profile-header">
+            <div class="avatar-wrapper">
+                <img id="avatar-img" class="profile-avatar" src="https://via.placeholder.com/130/222/F5C518?text=👤" alt="👤">
+                <button class="cam-icon" onclick="openPhotoModal(); playClickEffect()">📷</button>
+            </div>
+            <div>
+                <h2 style="margin:0; font-size: 32px; font-family: 'Kodchasan' !important; color: #fff;" id="display-fullname">...</h2>
+                <div id="user-rank-badge" class="rank-badge" style="background: var(--accent-blue); color:#000; padding:4px 15px; border-radius:50px; font-size:12px; font-weight:600 !important; margin-top:10px; display:inline-block;">...</div>
+                <p id="fav-limit-text" style="font-size: 14px; color: #aaa; margin-top: 15px;">🎬 โควตารายการโปรด: ...</p>
+                <p id="exp-text" style="font-size: 13px; color: #FF5733; margin-top: 5px; display:none; font-weight: 600;">⏳ แพ็กเกจหมดอายุใน: <span id="days-left">0</span> วัน</p>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <strong>เหรียญสะสม</strong>
+                <span class="coin-text" id="current-coins">0</span> 🪙
+            </div>
+            <div class="stat-card">
+                <strong>ยอดสนับสนุน</strong>
+                <span id="total-deposited">0</span> ฿
+            </div>
+            <div class="stat-card">
+                <strong>รายการโปรด</strong>
+                <span id="profile-saved-movies">0</span> เรื่อง
+            </div>
+        </div>
+
+        <div class="donate-card">
+            <h4 style="margin:0; color:#ff6500; font-family: 'Kodchasan' !important;">🧧 เติมคอยน์ (10฿ = 20🪙)</h4>
+            <input type="text" id="angpao-link" placeholder="วางลิงค์ซองอั่งเปา TrueMoney ที่นี่..." style="width: 100%; padding: 16px; margin-top: 20px; background: #090b13; border: 1px solid #444; color: #fff; border-radius: 12px; box-sizing: border-box;">
+            <button class="donate-btn" onclick="submitAngpao()">ตรวจสอบยอดและเติมเงิน</button>
+            <p id="angpao-status" style="font-size: 12px; margin-top:12px; text-align:center"></p>
+        </div>
+
+        <div class="promo-package" style="background: linear-gradient(135deg, #FF5733 0%, #C0392B 100%); padding: 30px; border-radius: 25px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; position: relative; overflow: hidden; border: 1px solid var(--imdb-yellow); ">
+            <div class="promo-info">
+                <h3 style="font-family: 'Kodchasan' !important; margin:0;">แพ็กเกจตัวท็อป (7 วัน)</h3>
+                <p style="color:#eee; font-size: 14px; margin-top:5px;">ปลดล็อกโควตา 100 เรื่อง ทันที!</p>
+            </div>
+            <div class="promo-price">
+                <span style="color:#fff; font-weight:600; font-size:26px; margin-right:20px;">70 🪙</span>
+                <button class="buy-promo-btn" style="padding: 12px 35px; border-radius: 15px; border:none; background: #fff; color: #C0392B; font-weight:600; cursor:pointer;" onclick="buySpecialPack()">ซื้อเลย</button>
+            </div>
+        </div>
+
+        <div class="rank-title" style="font-family: 'Kodchasan' !important; color:var(--imdb-yellow); font-size: 22px; margin-bottom:20px;">🛒 อัปเกรดยศสมาชิก (ถาวร)</div>
+        <div class="rank-grid">
+            <div class="rank-card">
+                <h4>แฟนพันธุ์แท้</h4>
+                <span style="display:block; color:#888; font-size:12px;">โควตา 20 เรื่อง</span>
+                <span style="display:block; color:var(--imdb-yellow); font-size:22px; font-weight:600; margin:10px 0;">100 🪙</span>
+                <button class="buy-btn" onclick="buyRank(2, 100, 20, 'แฟนพันธุ์แท้')">อัปเกรด</button>
+            </div>
+            <div class="rank-card">
+                <h4>ผู้อุปถัมภ์</h4>
+                <span style="display:block; color:#888; font-size:12px;">โควตา 40 เรื่อง</span>
+                <span style="display:block; color:var(--imdb-yellow); font-size:22px; font-weight:600; margin:10px 0;">300 🪙</span>
+                <button class="buy-btn" onclick="buyRank(3, 300, 40, 'ผู้อุปถัมภ์')">อัปเกรด</button>
+            </div>
+            <div class="rank-card" style="border-color: var(--accent-blue);">
+                <h4>VIP</h4>
+                <span style="display:block; color:#888; font-size:12px;">โควตา 60 เรื่อง</span>
+                <span style="display:block; color:var(--imdb-yellow); font-size:22px; font-weight:600; margin:10px 0;">600 🪙</span>
+                <button class="buy-btn" onclick="buyRank(4, 600, 60, 'VIP')">อัปเกรด</button>
+            </div>
+            <div class="rank-card" style="background: rgba(245, 197, 24, 0.05); border-color: var(--imdb-yellow);">
+                <h4 style="color:var(--imdb-yellow)">ตำนาน</h4>
+                <span style="display:block; color:#888; font-size:12px;">โควตา 100 เรื่อง</span>
+                <span style="display:block; color:var(--imdb-yellow); font-size:22px; font-weight:600; margin:10px 0;">1200 🪙</span>
+                <button class="buy-btn" style="background:var(--imdb-yellow); color:#000;" onclick="buyRank(5, 1200, 100, 'ตำนาน')">อัปเกรด</button>
+            </div>
+        </div>
+
+        <div class="edit-card">
+            <h3 style="margin:0 0 30px 0; font-size: 24px; font-family: 'Kodchasan' !important; color: var(--accent-blue);">⚙️ ตั้งค่าบัญชี</h3>
+            <div class="input-group" style="margin-bottom: 25px;">
+                <label style="display:block; font-size: 14px; color: #888; margin-bottom: 10px;">ชื่อเล่นของคุณ</label>
+                <input type="text" id="new-fullname">
+            </div>
+            <div class="input-group">
+                <label style="display:block; font-size: 14px; color: #888; margin-bottom: 10px;">เปลี่ยนรหัสผ่าน (หากไม่เปลี่ยนให้ปล่อยว่าง)</label>
+                <input type="password" id="new-password" placeholder="••••••••">
+            </div>
+            <div style="display:flex; gap:15px; margin-top:40px">
+                <button class="buy-btn save-btn" style="background:var(--success-green); color:#fff; border:none; flex:2; height:60px; font-size:18px;" onclick="saveAccountSettings()">บันทึกข้อมูล</button>
+                <button class="buy-btn" style="background:#444; color:#fff; border:none; flex:1; height:60px; font-size:18px;" onclick="logoutUser()">ออกจากระบบ</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="photo-modal">
+        <div class="modal-box">
+            <h3 style="color:var(--imdb-yellow); margin-bottom: 25px; font-family: 'Kodchasan' !important;">เปลี่ยนรูปโปรไฟล์</h3>
+            <div style="text-align: left; margin-bottom: 20px;">
+                <label style="font-size: 12px; color: #888;">วิธีที่ 1: วางลิงก์รูปภาพจากเว็บ</label>
+                <input type="text" id="img-url-input" placeholder="https://example.com/image.jpg" style="width: 100%; padding: 12px; background:#090b13; border: 1px solid #444; color:#fff; border-radius: 10px; box-sizing: border-box; margin-top: 5px;">
+            </div>
+            <div style="text-align: left; margin-bottom: 25px;">
+                <label style="font-size: 12px; color: #888;">วิธีที่ 2: เลือกรูปจากเครื่อง</label>
+                <input type="file" id="img-file-input" accept="image/*" class="modal-input-file">
+            </div>
+            <div style="display:flex; gap:10px">
+                <button class="buy-btn save-btn" style="background:var(--success-green); color:#fff; border:none" onclick="savePhoto()">บันทึกรูป</button>
+                <button class="buy-btn" style="background:#444; color:#fff; border:none" onclick="closePhotoModal()">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="user-database.js"></script>
+    <script>
+        function playClickEffect() { const snd = document.getElementById('snd-click'); if(snd) { snd.currentTime = 0; snd.play().catch(e=>{}); } }
+        function playSuccessEffect() { const snd = document.getElementById('snd-success'); if(snd) { snd.currentTime = 0; snd.play().catch(e=>{}); } }
+        function initAudio() { console.log("System Ready"); }
+
+        let currentUserObj = null;
+
+        function refreshUI() {
+            currentUserObj = JSON.parse(localStorage.getItem('activeUser'));
+            if (!currentUserObj) { window.location.href = 'login.html'; return; }
+            const cleanKey = (currentUserObj.username || currentUserObj.name || "guest").toLowerCase().trim();
+
+            const coins = localStorage.getItem(`coins_${cleanKey}`) || "0";
+            const favorites = JSON.parse(localStorage.getItem(`fav_${cleanKey}`)) || [];
+            const rankLevel = parseInt(localStorage.getItem(`rankLevel_${cleanKey}`) || "1");
+            const favLimit = parseInt(localStorage.getItem(`favLimit_${cleanKey}`) || "10");
+            const fullname = localStorage.getItem(`fullname_${cleanKey}`) || currentUserObj.name;
+            const roleName = localStorage.getItem(`role_${cleanKey}`) || "ผู้ชมทั่วไป";
+            const savedAvatar = localStorage.getItem(`profile_img_${cleanKey}`) || "https://via.placeholder.com/130/222/F5C518?text=👤";
+
+            document.getElementById('display-fullname').textContent = fullname;
+            document.getElementById('new-fullname').value = fullname;
+            document.getElementById('current-coins').textContent = Number(coins).toLocaleString();
+            document.getElementById('total-deposited').textContent = (localStorage.getItem(`totalDep_${cleanKey}`) || "0");
+            document.getElementById('profile-saved-movies').textContent = favorites.length;
+            document.getElementById('fav-limit-text').textContent = `🎬 โควตารายการโปรด: ${favorites.length} / ${favLimit} เรื่อง`;
+
+            const badge = document.getElementById('user-rank-badge');
+            badge.textContent = roleName;
+            badge.className = `rank-badge rank-${rankLevel}`;
+            document.getElementById('avatar-img').src = savedAvatar;
+
+            const headerArea = document.getElementById('user-header-area');
+            if (headerArea) {
+                headerArea.innerHTML = `
+                    <div class="user-panel">
+                        <img src="${savedAvatar}" class="user-avatar-mini">
+                        <div class="user-info-text">
+                            <span class="user-name-label">${fullname}</span>
+                            <div class="user-meta-small">
+                                <span class="user-coin-badge">🪙 ${Number(coins).toLocaleString()}</span>
+                                <span class="user-role-badge-mini">${roleName}</span>
+                            </div>
+                        </div>
+                        <a href="favorites.html" class="fav-link-icon" title="รายการโปรด">❤️</a>
+                        <div class="logout-link" onclick="logoutUser()">Logout</div>
+                    </div>`;
+            }
+            checkExpiry(cleanKey);
+        }
+
+        function submitAngpao() {
+            playClickEffect();
+            const link = document.getElementById('angpao-link').value.trim();
+            const status = document.getElementById('angpao-status');
+            if (!link.includes('gift.truemoney.com')) { alert('กรุณาวางลิงก์ซองอั่งเปาให้ถูกต้อง'); return; }
+            status.style.color = "#F5C518"; status.textContent = "⌛ กำลังตรวจสอบซองของขวัญ...";
+            setTimeout(() => {
+                const amount = 50; 
+                const earnedCoins = (amount / 10) * 20;
+                const cleanKey = (currentUserObj.username || currentUserObj.name).toLowerCase().trim();
+                const curCoins = parseInt(localStorage.getItem(`coins_${cleanKey}`) || "0");
+                const curDep = parseInt(localStorage.getItem(`totalDep_${cleanKey}`) || "0");
+                localStorage.setItem(`coins_${cleanKey}`, curCoins + earnedCoins);
+                localStorage.setItem(`totalDep_${cleanKey}`, curDep + amount);
+                playSuccessEffect();
+                status.style.color = "#2ecc71"; status.textContent = `✅ สำเร็จ! +${earnedCoins} 🪙`;
+                document.getElementById('angpao-link').value = "";
+                refreshUI();
+            }, 1800);
+        }
+
+        function buyRank(level, price, limit, rankName) {
+            playClickEffect();
+            const cleanKey = (currentUserObj.username || currentUserObj.name).toLowerCase().trim();
+            let coins = parseInt(localStorage.getItem(`coins_${cleanKey}`) || "0");
+            let currentRank = parseInt(localStorage.getItem(`rankLevel_${cleanKey}`) || "1");
+            if (level <= currentRank) return alert('คุณมียศนี้อยู่แล้วครับ');
+            if (coins < price) return alert('เหรียญของคุณไม่พอ');
+            if (confirm(`ยืนยันการใช้ ${price} 🪙 เพื่อเป็น "${rankName}"?`)) {
+                localStorage.setItem(`coins_${cleanKey}`, coins - price);
+                localStorage.setItem(`rankLevel_${cleanKey}`, level);
+                localStorage.setItem(`favLimit_${cleanKey}`, limit);
+                localStorage.setItem(`role_${cleanKey}`, rankName);
+                playSuccessEffect();
+                refreshUI();
+            }
+        }
+
+        function buySpecialPack() {
+            playClickEffect();
+            const cleanKey = (currentUserObj.username || currentUserObj.name).toLowerCase().trim();
+            let coins = parseInt(localStorage.getItem(`coins_${cleanKey}`) || "0");
+            if (coins < 70) return alert('เหรียญไม่พอครับ');
+            if (confirm(`ซื้อแพ็กเกจตัวท็อป 7 วัน?`)) {
+                localStorage.setItem(`coins_${cleanKey}`, coins - 70);
+                localStorage.setItem(`favLimit_${cleanKey}`, 100);
+                localStorage.setItem(`expiry_${cleanKey}`, Date.now() + (7 * 24 * 60 * 60 * 1000));
+                playSuccessEffect();
+                refreshUI();
+            }
+        }
+
+        function saveAccountSettings() {
+            playClickEffect();
+            const newName = document.getElementById('new-fullname').value.trim();
+            const newPass = document.getElementById('new-password').value.trim();
+            const cleanKey = (currentUserObj.username || currentUserObj.name).toLowerCase().trim();
+            if (!newName) return alert('กรุณากรอกชื่อเล่นด้วยครับ');
+            localStorage.setItem(`fullname_${cleanKey}`, newName);
+            currentUserObj.name = newName;
+            if (newPass) currentUserObj.password = newPass;
+            localStorage.setItem('activeUser', JSON.stringify(currentUserObj));
+            playSuccessEffect();
+            alert('บันทึกข้อมูลเรียบร้อยแล้ว');
+            refreshUI();
+        }
+
+        function savePhoto() {
+            const cleanKey = (currentUserObj.username || currentUserObj.name).toLowerCase().trim();
+            const urlInput = document.getElementById('img-url-input').value.trim();
+            const fileInput = document.getElementById('img-file-input').files[0];
+            if (fileInput) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    localStorage.setItem(`profile_img_${cleanKey}`, e.target.result);
+                    playSuccessEffect(); refreshUI(); closePhotoModal();
+                };
+                reader.readAsDataURL(fileInput);
+            } else if (urlInput) {
+                localStorage.setItem(`profile_img_${cleanKey}`, urlInput);
+                playSuccessEffect(); refreshUI(); closePhotoModal();
+            }
+        }
+
+        function openPhotoModal() { document.getElementById('photo-modal').style.display = 'flex'; }
+        function closePhotoModal() { document.getElementById('photo-modal').style.display = 'none'; }
+        
+        function checkExpiry(key) {
+            const expiry = localStorage.getItem(`expiry_${key}`);
+            if (expiry) {
+                const timeLeft = expiry - Date.now();
+                if (timeLeft <= 0) {
+                    localStorage.removeItem(`expiry_${key}`);
+                    localStorage.setItem(`favLimit_${key}`, 10);
+                    refreshUI();
+                } else {
+                    document.getElementById('exp-text').style.display = 'block';
+                    document.getElementById('days-left').textContent = Math.ceil(timeLeft / 86400000);
+                }
+            }
+        }
+
+        function logoutUser() {
+            playClickEffect();
+            if(confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) {
+                localStorage.removeItem('activeUser');
+                window.location.href = 'index.html';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshUI();
+            setInterval(refreshUI, 2000);
+        });
+    </script>
+</body>
+</html>
